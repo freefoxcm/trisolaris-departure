@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d12">
   <title>三体舰队 · 启航 | 舰艇演进图鉴</title>
-  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="gallery.css?v=2">
   <script defer src="ships.js"></script>
-  <script defer src="gallery.js"></script>
+  <script defer src="orbit.js"></script>
+  <script defer src="gallery.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -45,6 +46,7 @@
         </div>
         <div id="modes" class="segment">
           <button data-view="single"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></svg><span data-en="Single">单舰</span></button>
+          <button data-view="3d"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>3D</span></button>
           <button data-view="compare"><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM9 5v14m6 0V5"/></svg><span data-en="Compare">并排</span></button>
           <button data-view="detail"><svg viewBox="0 0 24 24"><path d="M9 5H3v14h6m6 0h6V5h-6M12 2v20"/></svg><span data-en="Detail">细节对比</span></button>
         </div>

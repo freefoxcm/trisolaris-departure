@@ -16,11 +16,17 @@ Open `Keel-R11-B52.blend` in Blender 5.2.3 to inspect the models and a 43-second
 
 ## Ship evolution gallery
 
-[Browse all 27 ships online](https://freefoxcm.github.io/trisolaris-departure/?lang=en) · [HTML source](docs/index.html)
+[Browse all 27 ships online](https://freefoxcm.github.io/trisolaris-departure/?lang=en) · [Orbit Tianquan in 3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=01&view=3d) · [HTML source](docs/index.html)
 
 Choose a hull number or filter by ship type. Switch between R8, B48 and B52, put the three renders side by side, or drag the divider to inspect a detail. For offline viewing, download the repository and open `docs/index.html` in a browser.
 
 All 81 full-ship views were rendered from the three Blender scenes using [archive mode](credits/portraits.py). The 27 close-up pairs show changes made between B48 and B52. Two pairs compare sister ships in B52 at different points in a work shift. Compare gate three on [24 and 26](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=24&view=detail) or hatch C08 on [25 and 27](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=25&view=detail). Use ← and → to change ships and 1, 2 or 3 to select a revision.
+
+### Explore the models in 3D
+
+Select **3D** to load the current ship. Drag to orbit, scroll to zoom toward the pointer and right-drag to pan. Use **Reset** to return to the starting view. On a touchscreen, drag with one finger, or pinch and pan with two. With the canvas focused, use the arrow keys, +, − and 0.
+
+Each of the 27 ships has its own [web mesh](credits/web_models.py) exported from frame 2110 of the B52 scene. A recent browser with WebGL 2 and gzip decompression support can open the gallery online or offline. The web models simplify small geometry, materials and lighting. Open the Blender project for animated mechanisms and full shading. R8 and B48 are available as still renders.
 
 ### The ten ships in the credits
 
@@ -28,18 +34,18 @@ The rows follow the order of the final credits. **Read across a row to follow on
 
 | Ship and first appearance in the credits | R8 · Fleet assembly | B48 · Decks and lighting | B52 · Final plate |
 |:--|:--:|:--:|:--:|
-| [**20 Tianshu · 天枢**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=20)<br>Planetary Orbital Cannon<br>03:00.000 | [![20 Tianshu · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 Tianshu · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 Tianshu · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
-| [**06 Yingxie · 影楔**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=06)<br>Scout<br>03:02.150 | [![06 Yingxie · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 Yingxie · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 Yingxie · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
-| [**14 Chiyao · 赤鳐**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=14)<br>Escort<br>03:04.283 | [![14 Chiyao · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 Chiyao · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 Chiyao · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
-| [**10 Xirang · 息壤**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=10)<br>Supply Ship<br>03:05.717 | [![10 Xirang · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 Xirang · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 Xirang · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
-| [**27 Bailu · 白鹭**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=27)<br>Communications Ship<br>03:07.867 | [![27 Bailu · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 Bailu · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 Bailu · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
-| [**22 Xingji · 星戟**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=22)<br>Attack Ship<br>03:09.300 | [![22 Xingji · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 Xingji · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 Xingji · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
-| [**15 Kaiyang · 开阳**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=15)<br>Attack Ship<br>03:11.433 | [![15 Kaiyang · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 Kaiyang · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 Kaiyang · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
-| [**08 Jinji · 烬脊**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=08)<br>Attack Ship<br>03:13.583 | [![08 Jinji · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 Jinji · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 Jinji · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
-| [**24 Tianxuan · 天璇**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=24)<br>Battleship<br>03:15.017 | [![24 Tianxuan · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 Tianxuan · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 Tianxuan · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
-| [**01 Tianquan · 天权**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=01)<br>Mothership<br>03:17.167 | [![01 Tianquan · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 Tianquan · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 Tianquan · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
+| [**20 Tianshu · 天枢**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=20) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=20&view=3d)<br>Planetary Orbital Cannon<br>03:00.000 | [![20 Tianshu · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 Tianshu · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 Tianshu · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
+| [**06 Yingxie · 影楔**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=06) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=06&view=3d)<br>Scout<br>03:02.150 | [![06 Yingxie · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 Yingxie · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 Yingxie · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
+| [**14 Chiyao · 赤鳐**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=14) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=14&view=3d)<br>Escort<br>03:04.283 | [![14 Chiyao · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 Chiyao · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 Chiyao · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
+| [**10 Xirang · 息壤**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=10) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=10&view=3d)<br>Supply Ship<br>03:05.717 | [![10 Xirang · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 Xirang · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 Xirang · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
+| [**27 Bailu · 白鹭**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=27) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=27&view=3d)<br>Communications Ship<br>03:07.867 | [![27 Bailu · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 Bailu · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 Bailu · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
+| [**22 Xingji · 星戟**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=22) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=22&view=3d)<br>Attack Ship<br>03:09.300 | [![22 Xingji · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 Xingji · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 Xingji · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
+| [**15 Kaiyang · 开阳**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=15) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=15&view=3d)<br>Attack Ship<br>03:11.433 | [![15 Kaiyang · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 Kaiyang · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 Kaiyang · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
+| [**08 Jinji · 烬脊**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=08) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=08&view=3d)<br>Attack Ship<br>03:13.583 | [![08 Jinji · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 Jinji · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 Jinji · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
+| [**24 Tianxuan · 天璇**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=24) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=24&view=3d)<br>Battleship<br>03:15.017 | [![24 Tianxuan · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 Tianxuan · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 Tianxuan · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
+| [**01 Tianquan · 天权**](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=01) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=en&ship=01&view=3d)<br>Mothership<br>03:17.167 | [![01 Tianquan · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 Tianquan · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 Tianquan · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
 
-The [ship register](fleet.json) supplies the credit labels. Each record gives the hull number, type, final Chinese name, English type, Blender object ID and start frame relative to the credits. The names above use Mandarin pinyin. **The supply ship in the final cut is No. 10, the twin-tank variant.** Only the ten featured ships have official names within this project. The other seventeen retain their hull numbers.
+The [ship register](fleet.json) supplies the credit labels. Each record gives the hull number, type, final Chinese name, English type, Blender object ID and start frame relative to the credits. The names above use Mandarin pinyin. **The supply ship in the final cut is No. 10, the twin-tank variant.** Only the ten featured ships have official names within this project. The gallery groups the other seventeen by design and hull number. For example, “Chiyao class” identifies a sister ship of No. 14. Only No. 14 bears the name Chiyao in the credits.
 
 ### Details to look for
 
@@ -95,6 +101,8 @@ The [six-part recording script](voice/README.md) includes performance directions
 The picture fades from 178.25 seconds and holds black from 179.5 to 180 seconds. The credits grew from 15 to 20 seconds. The ten portraits follow a 24-beat sequence, with the last sustained note reserved for Tianquan and the special thanks. The [assembly script](credits/finish.py) keeps the first 10,679 frames of the feature and re-encodes 1,321 frames including the transition. The finished film has 22 chapters.
 
 ## Credits and third-party resources
+
+> AI independently searched for all external resources and references. If any material infringes your rights, please let me know and I will remove it immediately.
 
 Mr.Lu directed and produced the film. The credits list Astra 6.3 for planning, modeling, rendering, editing, sound, writing and concept art, with DeepSeek v4.1-Flash sharing the writing credit. Modeling and rendering used Blender 5.2.3. Special thanks to [**@阿刁不会飞**](https://github.com/Mr-Diaolvyu).
 

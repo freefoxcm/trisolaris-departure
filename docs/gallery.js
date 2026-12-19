@@ -6,11 +6,12 @@ const query = new URLSearchParams(location.search);
 let lang = Number(query.get('lang') === 'en');
 let selected = ships.find(ship => ship.id === query.get('ship')) || ships[0];
 let stage = stages.includes(query.get('stage')) ? stages.indexOf(query.get('stage')) : 2;
-let view = ['compare', 'detail'].includes(query.get('view')) ? query.get('view') : 'single';
+let view = ['compare', 'detail', '3d'].includes(query.get('view')) ? query.get('view') : 'single';
 let group = '';
 let split = 50;
 const t = (zh, en) => lang ? en : zh;
-const title = ship => ship.name[lang] || ship.role[lang];
+const designOf = ship => ships.find(s => s.id === ship.design);
+const title = ship => designOf(ship).name[lang] + (ship.id === ship.design ? '' : t('型',' class'));
 const fleet = () => ships.filter(ship => !group || ship.role[0] === group);
 const src = (ship, i) => `ships/${stages[i]}/${ship.id}.webp`;
 const expand = '<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
@@ -47,7 +48,7 @@ function buildIndex() {
   $('#index').innerHTML = items.map(s => `
     <button data-id="${s.id}">
       <small>${s.id}</small><img loading="lazy" src="${src(s,2)}" alt="">
-      <span>${title(s)}${s.name[0] ? `<em>${s.role[lang]}</em>` : ''}</span>
+      <span>${title(s)}<em>${s.role[lang]}</em></span>
     </button>`).join('');
   $('#mobile').replaceChildren(...items.map(s => new Option(s.id + ' · ' + title(s), s.id)));
   if (!items.includes(selected)) selected = items[0];
@@ -66,7 +67,8 @@ function showShip() {
     list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
   $('#number').textContent = s.id;
   $('h1').textContent = title(s);
-  $('#role').textContent = s.name[0] ? s.role[lang] + '  /  ' + s.name[1-lang] : s.role[1-lang];
+  $('#role').textContent = s.role[lang] + (s.id === s.design ? '  /  ' + s.name[1-lang] :
+    t(' · 与 ' + s.design + ' 号同型', ' · Sister of ' + s.design));
   document.title = s.id + ' · ' + title(s) + t(' | 三体舰队 · 启航', ' | Trisolaran Fleet');
   render();
 }
@@ -105,13 +107,18 @@ function render() {
   const [early, mid] = designs[s.design];
   const notes = [early, s.cargo || mid, s.note];
   const viewer = $('#stage');
-  viewer.className = view;
+  orbit.leave();
+  const model = view === '3d';
+  viewer.className = model ? 'model' : view;
   const closeup = view === 'detail';
   const compare = view === 'compare';
   const sisters = s.id === '24' || s.id === '25';
   for (const button of $('#modes').children)
     button.setAttribute('aria-pressed', button.dataset.view === view);
-  if (compare) {
+  if (model) {
+    stage = 2;
+    orbit.show(viewer, s);
+  } else if (compare) {
     viewer.innerHTML = stages.map((v,i) => `<article>${photo(i)}
       <h3>${names[i]}</h3><p>${notes[i][lang]}</p></article>`).join('');
   } else if (closeup) {
@@ -119,12 +126,13 @@ function render() {
   } else {
     viewer.innerHTML = photo(stage);
   }
-  const heading = closeup ? s.detail[lang] : compare ? t('全舰对照','Three revisions') :
+  const heading = model ? t('B52 · 三维舰体','B52 · 3D model') : closeup ? s.detail[lang] : compare ? t('全舰对照','Three revisions') :
     stage === 2 ? s.detail[lang] : names[stage];
-  const note = closeup ? s.note[lang] : compare ?
+  const note = model ? t('左键拖动旋转，滚轮缩放，右键拖动平移。触屏用单指旋转，双指缩放或平移。',
+    'Drag to orbit, scroll to zoom and right-drag to pan. On touchscreens, drag with one finger or pinch and pan with two.') : closeup ? s.note[lang] : compare ?
     t('各版独立取景，画面比例不代表实际舰长。点击舰图可放大查看。','Each render is framed separately. Image size does not indicate hull length. Select any image to enlarge it.') : notes[stage][lang];
   const hint = sisters ? t('同型舰对比','Sister ships') : t('版本对比','Revisions');
-  $('#caption').innerHTML = `<div><h2>${heading}</h2><small>${closeup ? hint + t(' · 拖动分界线',' · Drag to compare') : s.object}</small></div><p>${note}</p>`;
+  $('#caption').innerHTML = `<div><h2>${heading}</h2><small>${closeup ? hint + t(' · 拖动分界线',' · Drag to compare') : s.id + ' · ' + title(s)}</small></div><p>${note}</p>`;
   $('#timeline').innerHTML = stages.map((v,i) => `<button data-stage="${i}" aria-pressed="${view === 'single' && stage === i}">
     <img src="${src(s,i)}" alt=""><span><b>${v}</b><em>${names[i]}</em></span></button>`).join('');
   const url = new URL(location.href);

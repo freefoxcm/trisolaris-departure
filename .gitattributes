@@ -4,3 +4,4 @@
 *.zip binary
 *.webp binary
 *.jpg binary
+docs/models/*.js binary

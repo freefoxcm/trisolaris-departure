@@ -166,3 +166,32 @@ body:has(dialog[open]) { overflow: hidden }
   article .photo { height: 55vw }
   footer { font-size: 11px; flex-wrap: wrap }
 }
+
+#stage.model { height: var(--height); isolation: isolate }
+.model canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab }
+.model canvas:active { cursor: grabbing }
+.model output { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none }
+.model .tag { pointer-events: none }
+.orbitTools {
+  position: absolute; bottom: 12px; right: 12px; display: flex; align-items: center;
+  background: #090d12e8; border: 1px solid #ffffff35; border-radius: 7px;
+}
+.orbitTools span { text-align: center; min-width: 50px; font: 14px var(--mono) }
+.orbitTools button { min-width: 40px; height: 38px; font-size: 20px; display: grid; place-items: center }
+.orbitTools button:nth-of-type(n+3) { border-left: 1px solid var(--line); padding: 0 12px; font-size: 14px }
+body.expanded { overflow: hidden }
+.expanded #stage.model { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 10; border-radius: 0 }
+@media (min-width: 941px) and (max-width: 1260px) {
+  #modes button { padding-inline: 9px }
+  #modes svg { display: none }
+  .identity { min-width: 0 }
+  #role { white-space: normal; letter-spacing: 0 }
+}
+@media (max-width: 670px) {
+  #stage.model { height: clamp(310px, 50dvh, 460px) }
+  #modes button { flex: 1 1 auto }
+  .orbitTools { right: 50%; transform: translateX(50%); white-space: nowrap }
+}
+@media (max-width: 380px) {
+  #modes svg { display: none }
+}

@@ -1,10 +1,13 @@
 """Offline checks for the cut, narration and optional release downloads."""
 
 import argparse
+import base64
 import csv
+import gzip
 import hashlib
 import json
 import re
+import struct
 import zipfile
 from pathlib import Path
 
@@ -54,6 +57,15 @@ def check_cut():
     print("OK · 10 ships / 30 plates / 39 cues / 21 feature chapters")
 
 
+def check_mesh(path):
+    packet = re.fullmatch(r'document\.currentScript\.mesh="([A-Za-z0-9+/=]+)";', read(path).strip())
+    assert packet, path
+    data = gzip.decompress(base64.b64decode(packet[1], validate=True))
+    vertices, triangles = struct.unpack_from("<II", data)
+    assert vertices and triangles and len(data) == 8 + vertices * 6 + triangles * 16, path
+    assert max(data[-triangles:]) <= 1, path
+
+
 def check_gallery():
     docs = root / "docs"
     script = read(docs / "ships.js")
@@ -64,8 +76,11 @@ def check_gallery():
     for i, (s, obj) in enumerate(zip(ships, objects), 1):
         key = f"{i:02}"
         assert s["id"] == key and s["object"] == obj[0]
+        assert names[s["design"]]["role"] == s["role"][0]
+        check_mesh(docs / "models" / f"{key}.js")
         if key in names:
             ref = names[key]
+            assert key == s["design"]
             assert s["name"][0] == ref["name"] and s["name"][1]
             assert s["role"] == [ref["role"], ref["en"].title()]
         else:
@@ -82,10 +97,11 @@ def check_gallery():
         assert f"]({other})" in text and "](https://github.com/Mr-Diaolvyu)" in text
         for key in names:
             assert f"?lang={lang}&ship={key})" in text
+            assert f"?lang={lang}&ship={key}&view=3d)" in text
         for path in re.findall(r"\]\(([^)]+)\)", text):
             if not path.startswith("https://"):
                 assert (root / path).is_file(), path
-    print("OK · bilingual README / 27 hulls / 81 portraits / 54 details")
+    print("OK · bilingual README / 27 hulls and 3D meshes / 81 portraits / 54 details")
 
 
 def check_models():

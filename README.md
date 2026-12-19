@@ -16,11 +16,17 @@
 
 ## 舰艇演进图鉴
 
-[在线浏览全部 27 艘舰艇](https://freefoxcm.github.io/trisolaris-departure/?lang=zh) · [HTML 源文件](docs/index.html)
+[在线浏览全部 27 艘舰艇](https://freefoxcm.github.io/trisolaris-departure/?lang=zh) · [旋转查看天权号 3D 模型](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=01&view=3d) · [HTML 源文件](docs/index.html)
 
 按舰号或舰种选舰，在 R8、B48 和 B52 之间切换，也可以并排查看三版，或拖动分界线检查局部结构。下载仓库后，直接打开 `docs/index.html` 即可离线浏览。键盘左右键切舰，数字键 1、2、3 切换版本。
 
 图鉴的 81 张全舰图用[渲染脚本](credits/portraits.py)的 `archive` 模式从三版 Blender 工程生成。27 组特写中，25 组对照 B48 至 B52 期间的改动，另两组对照 B52 同型舰不同的作业状态。可以从 [24 与 26 号的三号闸](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24&view=detail)或 [25 与 27 号的 C08 舱门](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=25&view=detail)看起。
+
+### 旋转查看 3D 舰体
+
+选舰后点击 **3D**，网页会按需载入当前舰体。左键拖动旋转，滚轮以鼠标位置为中心缩放，右键拖动平移。点击「复位」回到初始视角。手机上单指旋转，双指缩放或平移。点击画布后也可以用方向键旋转，+ 和 − 缩放，0 复位。
+
+27 艘舰艇各有独立的[网页模型](credits/web_models.py)，均取自 B52 工程第 2110 帧。使用支持 WebGL 2 和 gzip 解压的新版浏览器即可在线或离线查看。网页版简化了微小结构、材质和灯光，机械动画及完整着色请在 Blender 工程里查看。R8、B48 保留为渲染图。
 
 ### 十舰演进图
 
@@ -28,18 +34,18 @@
 
 | 舰号与片尾入点 | R8 · 联合编队 | B48 · 甲板与灯光 | B52 · 片尾定稿 |
 |:--|:--:|:--:|:--:|
-| [**20 行星轨道炮 · 天枢**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=20)<br>03:00.000 | [![20 行星轨道炮 · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 行星轨道炮 · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 行星轨道炮 · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
-| [**06 侦察舰 · 影楔**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=06)<br>03:02.150 | [![06 侦察舰 · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 侦察舰 · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 侦察舰 · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
-| [**14 护卫舰 · 赤鳐**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=14)<br>03:04.283 | [![14 护卫舰 · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 护卫舰 · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 护卫舰 · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
-| [**10 补给舰 · 息壤**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=10)<br>03:05.717 | [![10 补给舰 · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 补给舰 · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 补给舰 · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
-| [**27 通讯舰 · 白鹭**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=27)<br>03:07.867 | [![27 通讯舰 · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 通讯舰 · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 通讯舰 · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
-| [**22 攻击舰 · 星戟**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=22)<br>03:09.300 | [![22 攻击舰 · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 攻击舰 · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 攻击舰 · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
-| [**15 攻击舰 · 开阳**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=15)<br>03:11.433 | [![15 攻击舰 · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 攻击舰 · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 攻击舰 · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
-| [**08 攻击舰 · 烬脊**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=08)<br>03:13.583 | [![08 攻击舰 · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 攻击舰 · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 攻击舰 · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
-| [**24 战列舰 · 天璇**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24)<br>03:15.017 | [![24 战列舰 · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 战列舰 · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 战列舰 · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
-| [**01 母舰 · 天权**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=01)<br>03:17.167 | [![01 母舰 · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 母舰 · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 母舰 · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
+| [**20 行星轨道炮 · 天枢**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=20) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=20&view=3d)<br>03:00.000 | [![20 行星轨道炮 · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 行星轨道炮 · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 行星轨道炮 · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
+| [**06 侦察舰 · 影楔**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=06) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=06&view=3d)<br>03:02.150 | [![06 侦察舰 · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 侦察舰 · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 侦察舰 · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
+| [**14 护卫舰 · 赤鳐**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=14) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=14&view=3d)<br>03:04.283 | [![14 护卫舰 · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 护卫舰 · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 护卫舰 · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
+| [**10 补给舰 · 息壤**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=10) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=10&view=3d)<br>03:05.717 | [![10 补给舰 · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 补给舰 · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 补给舰 · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
+| [**27 通讯舰 · 白鹭**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=27) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=27&view=3d)<br>03:07.867 | [![27 通讯舰 · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 通讯舰 · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 通讯舰 · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
+| [**22 攻击舰 · 星戟**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=22) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=22&view=3d)<br>03:09.300 | [![22 攻击舰 · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 攻击舰 · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 攻击舰 · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
+| [**15 攻击舰 · 开阳**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=15) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=15&view=3d)<br>03:11.433 | [![15 攻击舰 · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 攻击舰 · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 攻击舰 · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
+| [**08 攻击舰 · 烬脊**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=08) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=08&view=3d)<br>03:13.583 | [![08 攻击舰 · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 攻击舰 · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 攻击舰 · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
+| [**24 战列舰 · 天璇**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24&view=3d)<br>03:15.017 | [![24 战列舰 · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 战列舰 · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 战列舰 · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
+| [**01 母舰 · 天权**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=01) · [3D](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=01&view=3d)<br>03:17.167 | [![01 母舰 · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 母舰 · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 母舰 · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
 
-[舰名表](fleet.json)是片尾标签的数据源。每条记录包含舰号、舰种、定稿舰名、英文舰种、Blender 对象和相对片尾的起始帧。保留英文对象 ID，方便脚本定位。**补给舰选用的是 10 号双储罐舰体**。只有出现在片尾的十艘有定稿名，未给其余舰体另起名字。
+[舰名表](fleet.json)是片尾标签的数据源。每条记录包含舰号、舰种、定稿舰名、英文舰种、Blender 对象和相对片尾的起始帧。保留英文对象 ID，方便脚本定位。**补给舰选用的是 10 号双储罐舰体**。舰名以 20 秒片尾定稿为准。其余 17 艘按同型代表舰和舰号索引。例如「02 赤鳐型」表示它与 14 号同型，片尾署名「护卫舰 · 赤鳐」的是 14 号。
 
 ### 看图时可以留意什么
 
@@ -95,6 +101,8 @@ B39 把材质和舷灯装回母舰。B46 分开四艘补给舰的货运任务。
 正片在 178.25 秒开始淡出，179.5 秒到 180 秒留黑。片尾最初只有 15 秒，最终改为 20 秒。十张舰图按 24 拍安排切换，最后一个长音留给天权和特别鸣谢。[片尾脚本](credits/finish.py)沿用正片前 10,679 帧，重编包含过渡的 1,321 帧，合成 22 个章节。
 
 ## 制作名单与未随仓库发布的资源
+
+> 外部资源和参考均通过 AI 自行搜索获得。如有侵权，请告知，我会立即删除。
 
 导演、制片为 Mr.Lu。片尾署名中，Astra 6.3 参与策划、建模、渲染、剪辑、声音、台词和原画，DeepSeek v4.1-Flash 参与台词。建模与渲染使用 Blender 5.2.3。特别鸣谢 [**@阿刁不会飞**](https://github.com/Mr-Diaolvyu)。
 

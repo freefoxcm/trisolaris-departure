@@ -15,7 +15,7 @@
 
 ## 验证下载和环境
 
-Git 只保存代码、图像、文字、机位和校验清单。要渲染正片，把两个 Release 附件放在 `models/` 下。可以手动下载，也可以用 GitHub CLI。代理包含 130 份深度网格和 104 份远景网格。
+Git 保存代码、图像、网页模型、文字、机位和校验清单。要渲染正片，把两个 Release 附件放在 `models/` 下。可以手动下载，也可以用 GitHub CLI。代理包含 130 份深度网格和 104 份远景网格。
 
 ```powershell
 gh release download v1.0.0 --dir models --skip-existing -p "Keel-R11-B52.blend" -p "proxies.zip"
@@ -39,6 +39,19 @@ nvidia-smi
 ```
 
 若 Blender 已在 PATH 中可略过路径设置。安装位置不同时按实际路径修改。为避免把本地素材带入 Git，请放在 `local/` 目录。默认输出均放在 `work/`。
+
+## 重新导出图鉴中的 3D 模型
+
+查看网页模型无需安装 Blender。直接打开 [index.html](index.html)，选择任一舰号后点击「3D」。为便于离线使用，每个文件都以脚本形式封装了压缩网格，放在 `docs/models/`。编号与 `positions-R10.json` 的顺序一致。
+
+以下命令在仓库根目录执行，使用前文的 Blender 路径和下载的 B52 工程。按需指定两位数舰号，去掉末尾的 `01 14` 可重建全部 27 艘。命令会覆盖对应的网页模型。
+
+```powershell
+& $env:BLENDER -b --factory-startup --disable-autoexec models/Keel-R11-B52.blend --python-exit-code 1 -P credits/web_models.py -- 01 14
+python -X utf8 check.py
+```
+
+[导出脚本](../credits/web_models.py)读取 B52 第 2110 帧的几何体，合并网格内距离很近的顶点，将三角形的颜色和发光标记一起压缩。[浏览器查看器](orbit.js)按舰号加载模型，用 WebGL 2 绘制光照和阴影。网页版不含音轨、字体文件、机械动画和完整的程序化着色节点。
 
 ## 先试一帧
 
