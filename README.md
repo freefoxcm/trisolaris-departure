@@ -1,5 +1,7 @@
 # 三体舰队 · 启航
 
+**简体中文** · [English](README.en.md)　｜　[打开 27 艘舰艇演进图鉴 ↗](https://freefoxcm.github.io/trisolaris-departure/?lang=zh)
+
 ![00:27 · 三颗恒星、母星和归队中的舰艇](docs/cover.png)
 
 > 三颗太阳。两百余轮文明。在我们的世界，没有人敢向孩子许诺，明天，太阳还会不会升起。
@@ -12,22 +14,30 @@
 
 用 Blender 5.2.3 打开 `Keel-R11-B52.blend` 就能看模型和 43 秒机械演示。想看舱门如何锁紧，可跳到第 2496 帧。三分钟正片的相机和舰群由 Python 驱动。仓库不分发带第三方音轨的成片。
 
-## 十舰演进图
+## 舰艇演进图鉴
+
+[在线浏览全部 27 艘舰艇](https://freefoxcm.github.io/trisolaris-departure/?lang=zh) · [HTML 源文件](docs/index.html)
+
+按舰号或舰种选舰，在 R8、B48 和 B52 之间切换，也可以并排查看三版，或拖动分界线检查局部结构。下载仓库后，直接打开 `docs/index.html` 即可离线浏览。键盘左右键切舰，数字键 1、2、3 切换版本。
+
+图鉴的 81 张全舰图用[渲染脚本](credits/portraits.py)的 `archive` 模式从三版 Blender 工程生成。27 组特写中，25 组对照 B48 至 B52 期间的改动，另两组对照 B52 同型舰不同的作业状态。可以从 [24 与 26 号的三号闸](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24&view=detail)或 [25 与 27 号的 C08 舱门](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=25&view=detail)看起。
+
+### 十舰演进图
 
 按 200 秒完整版的片尾顺序排列。**从左到右读同一舰号**。R8 和 B48 取自保留的历史 Blender 工程，按片尾视角重新渲染。B52 使用最终片尾的无字原图。每张图可点开看细节。各舰单独构图，不能据此比较舰长，光照、采样和材料也会影响观感。
 
 | 舰号与片尾入点 | R8 · 联合编队 | B48 · 甲板与灯光 | B52 · 片尾定稿 |
 |:--|:--:|:--:|:--:|
-| **20 行星轨道炮 · 天枢**<br>03:00.000 | [![20 行星轨道炮 · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 行星轨道炮 · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 行星轨道炮 · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
-| **06 侦察舰 · 影楔**<br>03:02.150 | [![06 侦察舰 · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 侦察舰 · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 侦察舰 · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
-| **14 护卫舰 · 赤鳐**<br>03:04.283 | [![14 护卫舰 · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 护卫舰 · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 护卫舰 · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
-| **10 补给舰 · 息壤**<br>03:05.717 | [![10 补给舰 · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 补给舰 · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 补给舰 · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
-| **27 通讯舰 · 白鹭**<br>03:07.867 | [![27 通讯舰 · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 通讯舰 · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 通讯舰 · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
-| **22 攻击舰 · 星戟**<br>03:09.300 | [![22 攻击舰 · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 攻击舰 · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 攻击舰 · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
-| **15 攻击舰 · 开阳**<br>03:11.433 | [![15 攻击舰 · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 攻击舰 · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 攻击舰 · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
-| **08 攻击舰 · 烬脊**<br>03:13.583 | [![08 攻击舰 · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 攻击舰 · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 攻击舰 · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
-| **24 战列舰 · 天璇**<br>03:15.017 | [![24 战列舰 · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 战列舰 · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 战列舰 · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
-| **01 母舰 · 天权**<br>03:17.167 | [![01 母舰 · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 母舰 · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 母舰 · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
+| [**20 行星轨道炮 · 天枢**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=20)<br>03:00.000 | [![20 行星轨道炮 · 天枢 R8](docs/R8/20.png)](docs/R8/20.png) | [![20 行星轨道炮 · 天枢 B48](docs/B48/20.png)](docs/B48/20.png) | [![20 行星轨道炮 · 天枢 B52](credits/plates/20.png)](credits/plates/20.png) |
+| [**06 侦察舰 · 影楔**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=06)<br>03:02.150 | [![06 侦察舰 · 影楔 R8](docs/R8/06.png)](docs/R8/06.png) | [![06 侦察舰 · 影楔 B48](docs/B48/06.png)](docs/B48/06.png) | [![06 侦察舰 · 影楔 B52](credits/plates/06.png)](credits/plates/06.png) |
+| [**14 护卫舰 · 赤鳐**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=14)<br>03:04.283 | [![14 护卫舰 · 赤鳐 R8](docs/R8/14.png)](docs/R8/14.png) | [![14 护卫舰 · 赤鳐 B48](docs/B48/14.png)](docs/B48/14.png) | [![14 护卫舰 · 赤鳐 B52](credits/plates/14.png)](credits/plates/14.png) |
+| [**10 补给舰 · 息壤**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=10)<br>03:05.717 | [![10 补给舰 · 息壤 R8](docs/R8/10.png)](docs/R8/10.png) | [![10 补给舰 · 息壤 B48](docs/B48/10.png)](docs/B48/10.png) | [![10 补给舰 · 息壤 B52](credits/plates/10.png)](credits/plates/10.png) |
+| [**27 通讯舰 · 白鹭**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=27)<br>03:07.867 | [![27 通讯舰 · 白鹭 R8](docs/R8/27.png)](docs/R8/27.png) | [![27 通讯舰 · 白鹭 B48](docs/B48/27.png)](docs/B48/27.png) | [![27 通讯舰 · 白鹭 B52](credits/plates/27.png)](credits/plates/27.png) |
+| [**22 攻击舰 · 星戟**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=22)<br>03:09.300 | [![22 攻击舰 · 星戟 R8](docs/R8/22.png)](docs/R8/22.png) | [![22 攻击舰 · 星戟 B48](docs/B48/22.png)](docs/B48/22.png) | [![22 攻击舰 · 星戟 B52](credits/plates/22.png)](credits/plates/22.png) |
+| [**15 攻击舰 · 开阳**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=15)<br>03:11.433 | [![15 攻击舰 · 开阳 R8](docs/R8/15.png)](docs/R8/15.png) | [![15 攻击舰 · 开阳 B48](docs/B48/15.png)](docs/B48/15.png) | [![15 攻击舰 · 开阳 B52](credits/plates/15.png)](credits/plates/15.png) |
+| [**08 攻击舰 · 烬脊**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=08)<br>03:13.583 | [![08 攻击舰 · 烬脊 R8](docs/R8/08.png)](docs/R8/08.png) | [![08 攻击舰 · 烬脊 B48](docs/B48/08.png)](docs/B48/08.png) | [![08 攻击舰 · 烬脊 B52](credits/plates/08.png)](credits/plates/08.png) |
+| [**24 战列舰 · 天璇**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=24)<br>03:15.017 | [![24 战列舰 · 天璇 R8](docs/R8/24.png)](docs/R8/24.png) | [![24 战列舰 · 天璇 B48](docs/B48/24.png)](docs/B48/24.png) | [![24 战列舰 · 天璇 B52](credits/plates/24.png)](credits/plates/24.png) |
+| [**01 母舰 · 天权**](https://freefoxcm.github.io/trisolaris-departure/?lang=zh&ship=01)<br>03:17.167 | [![01 母舰 · 天权 R8](docs/R8/01.png)](docs/R8/01.png) | [![01 母舰 · 天权 B48](docs/B48/01.png)](docs/B48/01.png) | [![01 母舰 · 天权 B52](credits/plates/01.png)](credits/plates/01.png) |
 
 [舰名表](fleet.json)是片尾标签的数据源。每条记录包含舰号、舰种、定稿舰名、英文舰种、Blender 对象和相对片尾的起始帧。保留英文对象 ID，方便脚本定位。**补给舰选用的是 10 号双储罐舰体**。只有出现在片尾的十艘有定稿名，未给其余舰体另起名字。
 
@@ -43,7 +53,7 @@
 | 22 星戟 | 观察三叉之间的负空间。后期调整翼根与中腹的背光反射，拉开三支结构的明暗层次。 |
 | 15 开阳 | 两侧宽舱由横梁相连。后期重点在横梁、接线井以及不同区域的翻修痕迹。 |
 | 08 烬脊 | 长楔艏和橙色肩甲保留到片尾。肩部增加热变色，B52 第 2041–2160 帧可看四束喷流依次升功率。 |
-| 24 天璇 | 低舰桥和金色纵线突出修长比例。R10 随母舰改艏等比缩短约 6.8%，保留了作业中的舱区。 |
+| 24 天璇 | 低舰桥和金色纵线突出修长比例。R9 先等比缩小 30%，R10 随母舰改艏再等比缩小约 6.8%，保留了作业中的舱区。 |
 | 01 天权 | R8 的尖艏在 R10 改成平头双叉甲板。B47–48 增加尾部双层弧形甲板和错相导光。B52 检修探头能绕过撑杆折回原位。 |
 
 ## 从一艘舰到一支舰队
@@ -86,7 +96,7 @@ B39 把材质和舷灯装回母舰。B46 分开四艘补给舰的货运任务。
 
 ## 制作名单与未随仓库发布的资源
 
-导演、制片为 Mr.Lu。片尾署名中，Astra 6.3 参与策划、建模、渲染、剪辑、声音、台词和原画，DeepSeek v4.1-Flash 参与台词。建模与渲染使用 Blender 5.2.3。特别鸣谢 **@阿刁不会飞**。
+导演、制片为 Mr.Lu。片尾署名中，Astra 6.3 参与策划、建模、渲染、剪辑、声音、台词和原画，DeepSeek v4.1-Flash 参与台词。建模与渲染使用 Blender 5.2.3。特别鸣谢 [**@阿刁不会飞**](https://github.com/Mr-Diaolvyu)。
 
 | 用途 | 原版使用的资源 |
 |---|---|

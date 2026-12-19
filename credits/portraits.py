@@ -12,10 +12,22 @@ sys.path.insert(0, str(root / "Mother01/B52"))
 from film import setup, ships, s, rd, cy, args
 
 draft = "draft" in args
+archive = "archive" in args
 folder = root / "work/portraits-draft" if draft else root / "work/portraits"
+if archive:
+    revision = Path(b.data.filepath).stem.split("-")[-1]
+    if revision not in {"R8", "B48", "B52"}:
+        raise ValueError("Expected an R8, B48 or B52 fleet file")
+    folder = root / "work" / "archive" / revision
 folder.mkdir(parents=True, exist_ok=True)
 setup(840 if draft else 1680, 6 if draft else 48)
 rd.resolution_y = 540 if draft else 1080
+if archive:
+    # All hulls use the credit aspect ratio. Keep the full-size plates separate.
+    rd.resolution_x, rd.resolution_y = 1232, 792
+    rd.image_settings.file_format = "WEBP"
+    rd.image_settings.quality = 94
+    cy.samples = 16
 rd.use_stamp = False
 rd.use_stamp_filename = False
 rd.use_motion_blur = False
@@ -32,6 +44,10 @@ cam = b.data.objects.new("Portrait", b.data.cameras.new("Portrait"))
 s.collection.objects.link(cam)
 s.camera = cam
 cam.data.clip_end = 50000
+if archive and revision == "R8":
+    # The pre-metric scene uses much larger world coordinates.
+    cam.data.clip_start = 1000
+    cam.data.clip_end = 900000000
 cam.data.sensor_fit = "HORIZONTAL"
 cam.data.sensor_width = 36
 parts = {
@@ -78,6 +94,22 @@ views = {
     "24": (48, 17, 64, 0.83, 0),
     "01": (46, 19, 58, 0.87, 0),
 }
+if archive:
+    # Use the same camera for sister ships, but keep separate geometry and hull numbers.
+    for source, siblings in {
+        "14": "02 03 04 05 11 12 13",
+        "06": "07",
+        "08": "17",
+        "10": "09 18 19",
+        "15": "16",
+        "20": "21",
+        "22": "23",
+        "24": "26",
+        "27": "25",
+    }.items():
+        for number in siblings.split():
+            views[number] = views[source]
+    assert set(views) == set(ships)
 prev = []
 for k, (az, el, lens, fill, offset) in views.items():
     if len(args) > 1 and k not in args:
@@ -116,7 +148,7 @@ for k, (az, el, lens, fill, offset) in views.items():
         center[:2] += (xy.max(0) + xy.min(0)) * 0.5 * dist / f
     cam.location = pos + q @ Vector(center + [offset * dist / f, -36 * dist / f, dist])
     cam.rotation_euler = q.to_euler()
-    rd.filepath = str(folder / (k + ".png"))
+    rd.filepath = str(folder / (k + (".webp" if archive else ".png")))
     print(
         "SHIP",
         k,

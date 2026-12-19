@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>三体舰队 · 启航 | 舰艇演进图鉴</title>
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="ships.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="emblem" viewBox="-600 -580 1200 1040" aria-hidden="true">
+      <g fill="#f1f0e9">
+        <path id="sector" d="M-182 -176L0 -535L182 -176H62L0 -296L-62 -176Z"/>
+        <use href="#sector" transform="rotate(120)"/>
+        <use href="#sector" transform="rotate(240)"/>
+      </g>
+      <path fill="#ff694b" d="M77 0L54.447 54.447L0 77L-54.447 54.447L-77 0L-54.447 -54.447L0 -77L54.447 -54.447Z"/>
+    </svg>
+    <div class="brand"><b data-en="Trisolaran Fleet · Departure">三体舰队 · 启航</b>
+      <span data-en="Ship evolution">舰艇演进图鉴</span></div>
+    <div class="segment"><button id="zh" lang="zh-CN">中文</button><button id="en" lang="en">EN</button></div>
+    <a id="repo" href="https://github.com/freefoxcm/trisolaris-departure" target="_blank" rel="noopener" aria-label="GitHub">
+      <span>GitHub</span>
+      <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+  </header>
+  <noscript>请开启 JavaScript 浏览图鉴。 Please enable JavaScript to view this gallery.</noscript>
+  <div class="layout">
+    <aside>
+      <h2><span data-en="Ship index">舰艇目录</span><small id="count"></small></h2>
+      <select id="filter"></select>
+      <select id="mobile"></select>
+      <nav id="index"></nav>
+    </aside>
+    <main>
+      <section class="heading">
+        <div id="number"></div>
+        <div class="identity" aria-live="polite"><h1></h1><div id="role"></div></div>
+        <div class="arrows">
+          <button id="prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div id="modes" class="segment">
+          <button data-view="single"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></svg><span data-en="Single">单舰</span></button>
+          <button data-view="compare"><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM9 5v14m6 0V5"/></svg><span data-en="Compare">并排</span></button>
+          <button data-view="detail"><svg viewBox="0 0 24 24"><path d="M9 5H3v14h6m6 0h6V5h-6M12 2v20"/></svg><span data-en="Detail">细节对比</span></button>
+        </div>
+      </section>
+      <div id="stage"></div>
+      <section id="caption" aria-live="polite"></section>
+      <div id="timeline"></div>
+      <footer><span>© Mr.Lu · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+        <span><span data-en="Special thanks">特别鸣谢</span> <a href="https://github.com/Mr-Diaolvyu">阿刁不会飞 ↗</a></span></footer>
+    </main>
+  </div>
+  <dialog>
+    <button id="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <div id="full"></div>
+  </dialog>
+</body>
+</html>

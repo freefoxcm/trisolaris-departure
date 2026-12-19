@@ -54,6 +54,40 @@ def check_cut():
     print("OK · 10 ships / 30 plates / 39 cues / 21 feature chapters")
 
 
+def check_gallery():
+    docs = root / "docs"
+    script = read(docs / "ships.js")
+    ships = json.loads(script.split("const ships = ", 1)[1].strip().removesuffix(";"))
+    names = {s["id"]: s for s in json.loads(read(root / "fleet.json"))}
+    objects = json.loads(read(root / "positions-R10.json"))
+    assert len(ships) == len(objects) == 27
+    for i, (s, obj) in enumerate(zip(ships, objects), 1):
+        key = f"{i:02}"
+        assert s["id"] == key and s["object"] == obj[0]
+        if key in names:
+            ref = names[key]
+            assert s["name"][0] == ref["name"] and s["name"][1]
+            assert s["role"] == [ref["role"], ref["en"].title()]
+        else:
+            assert s["name"] == ["", ""]
+        for stage in ("R8", "B48", "B52"):
+            data = (docs / "ships" / stage / f"{key}.webp").read_bytes()
+            assert data[8:12] == b"WEBP" and len(data) > 1000
+        for side in "ab":
+            data = (docs / "ships/detail" / f"{key}-{side}.jpg").read_bytes()
+            assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9")
+    for lang, current, other in [("zh", "README.md", "README.en.md"),
+                                 ("en", "README.en.md", "README.md")]:
+        text = read(root / current)
+        assert f"]({other})" in text and "](https://github.com/Mr-Diaolvyu)" in text
+        for key in names:
+            assert f"?lang={lang}&ship={key})" in text
+        for path in re.findall(r"\]\(([^)]+)\)", text):
+            if not path.startswith("https://"):
+                assert (root / path).is_file(), path
+    print("OK · bilingual README / 27 hulls / 81 portraits / 54 details")
+
+
 def check_models():
     models = root / "models"
     for line in read(models / "SHA256SUMS").splitlines():
@@ -76,5 +110,6 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     check_cut()
+    check_gallery()
     if args.models:
         check_models()
