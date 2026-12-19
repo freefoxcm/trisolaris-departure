@@ -11,7 +11,13 @@
 | 母舰甲板与编队 | 1–1800 帧，切换到渲染视图可看导光件 |
 | 护卫舰和侦察舰掠过 | 1801–2040 帧 |
 | 烬脊的喷流、赤鳐的散热片、白鹭的舱门 | 2041–2580 帧 |
-| 机械结构如何生成 | [B52 建模代码](../Mother01/B52)中的 build.py 记录从 B51 到 B52 的增量操作。历史 B51 工程未随包分发，成品已经包含这些结构，勿在 B52 上重复执行。 |
+| 机械结构如何生成 | [B52 建模代码](../Mother01/B52)中的 build.py 记录从 B51 到 B52 的增量操作。可用[构建器](../modeling/build.py)从空场景生成 B51，再运行 B52。勿在成品上重复执行。 |
+
+## 从空场景生成历史版本
+
+见[中文建模教程](../README.md#从空场景重建舰队)和[逐步依赖表](../modeling/INDEX.md)。安装下文的 Python 依赖并设置 `BLENDER` 后，在新工作区运行 `python -X utf8 modeling/build.py verify`。可以跳过 Release 下载、FFmpeg 和配音步骤。产物在 `work/modeling/`。指定 `B51` 可停在机械动画之前，随后运行 `python -X utf8 modeling/build.py --resume verify` 继续到片尾命名和校验。
+
+这里的 `check.py --models` 按发布文件的哈希核对下载。自行重建的工程请用 `verify` 比对逐舰统计，保留在独立工作区。下文正片渲染示例使用 Release 附件。
 
 ## 验证下载和环境
 

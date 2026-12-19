@@ -10,7 +10,7 @@ The camera starts beside a single running light on the mothership. It slips past
 
 Mr.Lu directed and produced this unofficial fan film inspired by *The Three-Body Problem*. This repository brings together the **B52 Blender fleet, the continuous camera move and Rocket B sound mix from B55, and the third cut of the end credits**. The finished film runs for 200 seconds at 2580 × 1080 and 60 fps. Its 12,000 frames cover a three-minute voyage and a 20-second credit sequence featuring ten ships.
 
-**[Download the Blender fleet](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/Keel-R11-B52.blend)** · [Render proxies](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/proxies.zip) · [Recording script in Chinese](voice/README.md) · [Build guide in Chinese](docs/build.md) · [Asset terms](ASSETS.md)
+**[Download the Blender fleet](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/Keel-R11-B52.blend)** · [Render proxies](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/proxies.zip) · [Build from scratch](modeling/INDEX.md) · [Recording script in Chinese](voice/README.md) · [Build guide in Chinese](docs/build.md) · [Asset terms](ASSETS.md)
 
 Open `Keel-R11-B52.blend` in Blender 5.2.3 to inspect the models and a 43-second demonstration of their moving parts. Jump to frame 2496 to watch the hatch lock. Python drives the fleet and camera in the three-minute film. The finished video contains third-party audio and is omitted from the release.
 
@@ -61,6 +61,52 @@ The [ship register](fleet.json) supplies the credit labels. Each record gives th
 | 08 Jinji | The long wedge bow and orange shoulders carried through to the credits. Heat discolors the shoulder panels. In B52, frames 2041–2160 show four exhaust plumes building power in sequence. |
 | 24 Tianxuan | A low bridge and long gold lines emphasize the ship’s length. R9 scaled it down by 30%, and the change to the mothership’s bow in R10 prompted a further reduction of about 6.8%. Its service bay remains in use. |
 | 01 Tianquan | R10 replaced the pointed bow of R8 with two flat-ended deck extensions. B47–48 added curved aft decks on two levels with offset lighting cycles. In B52, the inspection probe folds around a support strut to return to its cradle. |
+
+## Rebuild the fleet from an empty scene
+
+[Step-by-step source index](modeling/INDEX.md) · [Builder](modeling/build.py) · [Dependency graph](modeling/plan.py) · [Scene checks](modeling/source/check_final.py)
+
+The repository includes the scripts, design parameters and ship register needed for a clean build. **You can leave the release files, proxies and old Blender scenes out of the checkout.** Stop at `attack5` to experiment with hull shapes, or run `verify` to build and check all 27 ships with their final credit names. B52 is the final model revision. B55 renders the film.
+
+### First run
+
+Run these commands in Windows PowerShell at the repository root. We tested Python 3.12 and Blender 5.2.3 LTS. Adjust `BLENDER` to your installation. Blender includes `bpy`, `bmesh` and NumPy. Host Python uses the [pinned packages](requirements.txt) for mesh, texture and cross-section processing. B39 needs a graphics driver capable of creating a standalone OpenGL 3.3 context. The historical scripts retain CUDA / OptiX settings. We tested on NVIDIA hardware. Allow 15 GB of free space for the full build.
+
+```powershell
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+$env:BLENDER = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+& $py -X utf8 modeling/build.py --plan verify
+& $py -X utf8 modeling/build.py attack5
+& $py -X utf8 modeling/build.py --resume verify
+```
+
+1. `--plan verify` prints the order without running Blender. `attack5` builds six attack ships in three designs from scratch. Inspect `work/modeling/Triad-R5/Triad-R5.blend`. If you skip this trial, omit `--resume` from the last command.
+2. `--resume verify` fills in the dependencies in the same workspace and writes `work/modeling/Keel-R11-B52.blend` and `rebuild-report.json`. Substitute `R3`, `R8`, `R11` or `B48` for `verify` to stop earlier. The index lists each output relative to the workspace.
+3. If a step fails, check `work/modeling/.built/STEP.log`, fix the environment and retry with `--resume`. The builder copies sources into the workspace and starts a fresh process for each Blender step. Resume checks completion markers and outputs only. After changing code or parameters, use a new directory such as `--out work/test-02`.
+
+### How the branches fit together
+
+| Target | Inputs and order | What changes |
+|---|---|---|
+| R1 → R2 → R3 | Build `KE`, `JL` and `LF` from empty scenes → merge and localize → arrange with `positions-HM.json` → revise scouts | KE provides the base fleet and JL the escorts. Assembly reads LF under its historical alias LH. R3 revises 06 and 07 and leaves space for attack ships, retaining 17 hulls. |
+| R4 / R5 → R6 | R3 + `attack4` → R4. **R3 + `attack5` → R5** → R6 | Each branch adds six attack ships. R4 preserves the earlier design. R5 starts directly from R3. R6 adds propulsion effects to the 23-ship scene. |
+| 01 Tianquan | R3 → `mother` → `aft` → `open` → `cut` → `hangar` → `deck` → `wells` → `triple` → `keel` → `arc` | Move the superstructure aft, clear the foredeck, cut the hangar and three lift wells, then loft the bow. R7 uses the curved bow. `keel` and `arc` feed `flat` for R10. `dawn` rebuilds that version for R11. |
+| 24 Tianxuan / 27 Bailu | `mother` → `vigil` → `pass11` → `pass18`. R3 → `relay` → localize → `relay4` → localize → `pulse` | Battleship passes 12–17 branch independently from Pass11. Communications hull 08 became 25 at assembly and gained sister ship 27 in R8. Relay08 has its own R4, separate from the attack fleet’s R4. |
+| R7 → R8 → R9 → R10 | Scan `R6`, `arc`, `pass18` and `pulse` → `stage7` → R7 → measure → R8 → check → R9 → check and fit `flat` | R7 combines 25 hulls. R8 pairs 24 and 25 with 26 and 27. R9 checks the camera path and scales the battleships down by 30%. R10 installs the flat twin bow and reduces both battleships by another 6.8%. |
+| R11 | R10 + `dawn` → `metric` → sample mounting surfaces and nozzle positions → run `polish1` through `polish5` in sequence → deliver | Unify units and the moving reference frame, then add deck equipment, lighting, exhaust, wear and cameras. R01–R05 files here are internal R11 steps. |
+| B36–B39 → B46 | R11 → extract beacon mesh → B36 geometry → B37 normals. Bake with surface grain, B38 shaders and atlas → merge and refine B39 → `probe` → B46 | Pack six textures and keep a separate B39 mothership branch. Give 09, 10, 18 and 19 distinct cargo roles. No. 10 Xirang carries twin tanks. Standalone previews use a plain background so the old star image is optional. |
+| B47 → B48 → B49 → B50 | Scan the B46 fleet and `solo39` → `ribs` → `solo47` → fit to B46 → upgrade in sequence | Build two curved aft decks from sampled profiles, recess light guides, correct mounts, rings and hatches, then detail nozzles, seams and wear per ship. |
+| B51 → B52 → `final` → `verify` | B50 → thrust and cameras → mechanical animation → [apply credits](modeling/source/credit_names.py) → reopen and check | Fold the arm, lock the airlock and stagger the louvers. [fleet.json](fleet.json) names the ten featured hulls. The other ships retain their numbers. Early scripts keep historical names for object lookups. |
+
+### Edit a cross-section
+
+Start with `hulls` in the [attack ship layout](modeling/source/Triad-R5/layout.py). Each part, from the core to the shoulder armor and bridge, has a series of stations along the hull. Each row gives longitudinal position, half-width, crown, keel and an optional lateral offset in meters. Change `(-41,29,15,-17)` in the first `Core` to `(-41,31,15,-17)` to widen that section by four meters. Build a separate copy with `& $py -X utf8 modeling/build.py --out work/wider attack5`.
+
+The [geometry tools](modeling/source/Triad-R5/forge.py) join sections, close the ends and bevel edges. The [plating](modeling/source/Triad-R5/plates.py) and [assembly](modeling/source/Triad-R5/yard.py) scripts fit panels, beams and equipment. [Surface](modeling/source/Triad-R5/surface.py) defines materials and [contact checks](modeling/source/Triad-R5/contact.py) help locate gaps and intersections. Inspect the shoulder-to-beam joint before merging your edit into R5. Pairs 08/17, 15/16 and 22/23 correspond to Jinji, Kaiyang and Xingji.
+
+**Check the result.** `verify` reopens the file and checks for external libraries, six packed textures, a 2,580-frame timeline and an active camera at sampled frames. Our rebuild matched the [v1.0.0 reference](modeling/expected.json) for all 27 hulls by object ID, role, credit name, mesh count, vertices and faces, totaling 7,646,311 polygons. This check does not compare individual coordinates, rendered pixels or file hashes. Stop at `final` for a custom design.
 
 ## Building the fleet
 

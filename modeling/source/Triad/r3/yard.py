@@ -1,0 +1,286 @@
+from plates import *
+class Vessel(Ship):
+ def dock(self,F,w,h):
+  # A cut-back internal service bay. Lit inner pressure door, padded hose,
+  # rails, a maintenance case, one half-open exterior shutter.
+  P=self.panel
+  P(0,0,-1.32,w,h,1.76,'dark',.62,.17,'pipe',F)
+  P(0,0,.36,w-.46,h-.45,.26,'gap',.46,.08,None,F)
+  for d in [-1,1]:
+   P(0,d*(h-.43),.28,w,.45,2.45,'slate',.26,.106,'edge',F)
+   P(d*(w-.5),0,.25,.49,h-.69,2.58,'alloy',.226,.076,'pipe',F)
+  P(-.12*w,0,.49,1.45,h*.71,.46,'pipe',.32,.08,'edge',F)
+  P(-.12*w,0,.86,1.29,h*.61,.236,'dark',.18,.069,None,F)
+  self.slot(F,-.12*w,.54,1.083,.93,.216,'warm')
+  door=w*(.46 if self.t else .26)
+  P(w-door-.7,0,2.44,door,h-.82,.467,'dust',.28,.067,'edge',F)
+  for j in range(4):
+   P(w-door-.7,-h*.46+.58*j,2.871,door*.72,.092,.12,'slate',.051,.03,None,F)
+  for j in range(2):
+   P(-w*.54+j*.97,-h+1.37,.54,.441,.622,1.52,'oxide' if j else 'tarnish',.066,.057,'edge',F)
+  self.pipe([F(-w+.81,h-.94,.89),F(-w+1.47,h-1.31,1.2),F(-w+1.66,.38,1.72),F(-w+2.21,-.41,1.92),F(-w+2.51,-h+.819,1.93)],.109,'ochre')
+  for x in [-.85,-.55,-.25,.05]:
+   self.tube(F(x*w,-h+.55,2.37),F(x*w,-h+1.37,2.37),.053,'edge',8)
+  self.tube(F(-w*.85,-h+1.37,2.37),F(w*.05,-h+1.37,2.37),.06,'ochre')
+  P(-.28*w,h-.897,.97,.45*w,.15,1.27,'warm',.072,.05,None,F)
+ def windows(self,F,x,y,z,w,n,c='warm'):
+  P=self.panel
+  P(x,y,z-.19,w,.678,.35,'gap',.37,.061,'edge',F)
+  for j in range(n):
+   P(x+(j-(n-1)/2)*1.86*w/n,y,z+.135,.694*w/n,.27,.082,c if self.U(0,1)>.27 else 'glass',.076,.019,None,F)
+ def alpha(self):
+  P=self.panel;B=self.spine;t=self.t
+  for d in [-1,1]:
+   self.nozzle(35*d,-104-3*t,0,6.94)
+   self.nozzle(10*d,-97,-1,6.51)
+   self.nozzle(23*d,-85,-5,2.51)
+   self.batch(('左' if d==-1 else '右')+' · 分段肩甲与内凹船坞')
+   B([(y,d*x,z,w,h) for y,x,z,w,h in [(-19,33,0,9,8),(-7,32,0,9,7.6),(-4,31,0,7,5.61),(-2,30,0,6,4.17)]],'dark')
+   F=frame((d*31,-2.18,.18),X,Z,Y)
+   P(0,0,-.51,5.82,3.99,.81,'graphite',1.72,.18,'pipe',F)
+   for side in [-1,1]:
+    for k in range(2):
+     x=d*(4.44-.54*k)
+     self.tube(F(x,0,.28),F(x-d*1.53,2.46*side,.28),.063,'amber',8)
+   self.grille(F,0,0,.31,2.31,1.77,7)
+   for j,yy in enumerate([-80,-56,-28]):
+    x=d*(34.46+.15*j)
+    B([(q,x,1,ww,h) for q,ww,h in [(yy-2.34,14.2,11.33),(yy-2.11,15.35,12.75),(yy-.2,15.4,12.86),(yy+.74,15.15,12.61)]],'slate' if j!=1 else 'graphite','alloy',.8)
+    for dx in [-6,6]:P(x+dx,yy-.8,13.79,1.23,.555,.183,'tarnish',.22,.061)
+   for a in [-1,1]:
+    for j in range(3):
+     x=d*(23+j*.71)
+     self.pipe([(x,-87,9.1*a),(x,-80,12.41*a),(x,-45,13.41*a),(x,-31,12.74*a),(x,-13,8*a)],.26,'tarnish' if j==2 else 'pipe')
+   # inset waist between the cheek and the dark back of the mandibles
+   self.dock(frame((d*28.41,10,3.32),Y,Z,d*X),7.68,3.28)
+   self.windows(frame((d*23,29,1.44),Y,Z,d*X),0,0,0,6.47,9)
+   for k in range(2):
+    def rim(x,y,z):return (d*(7.6-.041*(y-62)+x),y,6.11-.081*(y-62)+z)
+    for a,c in [(45,62.3),(63,79),(79.6,93.4),(94.08,104)]:
+     P((k-.5)*3.2,(a+c)/2,-1.21,.8,(c-a)*.5,1.58,'dark',.48,.116,'edge',rim)
+     if k:
+      for side in (-1,1):
+       P(1.6+side*.56,(a+c)/2,.236,.238,(c-a)*.5-.28,.54,'bronze' if side==1 else 'pipe',.141,.073,'dark',rim)
+      for j in range(3):
+       h=(c-a)/6
+       P(1.6,a+h*(2*j+1),.31,.32,h-.29,.127,'honey',.11,.028,None,rim)
+       P(1.6,a+h*(2*j+1),.41,.181,h-.36,.118,'amber',.119,.024,None,rim)
+     else:
+      for j in range(7):
+       P(-1.6,a+(c-a)*(j+.5)/7,.311,.546,.39,.104,'patina' if j%3 else 'alloy',.127,.026,None,rim)
+   for y in [-58,-51,-44,-23,-17]:
+    B([(y-1.48,32*d,11,3.33,1.78),(y,32*d,13.31,3.14,1.65),(y+2,32*d,12,2.93,1.83)],'graphite')
+  self.nightshift()
+  self.batch('琥珀舷窗与上层甲板')
+  B([(-36,0,18,10,2.61),(-24,0,20,10,3.13),(-5,0,19,10.3,3.08),(6,0,18,8.6,2.89)],'graphite','alloy')
+  # Raked, translucent canopy with steel mullions
+  B([(2,0,16,8.57,2.71),(12,0,17,8.4,4.04),(23,0,15,7.86,4.33),(37,0,11,6.53,2.74),(39,0,9,5.73,1.87)],'glass','bronze')
+  def wind(u,y,h):return (u,y,20.06-.407*(y-23)+h)
+  P(0,29.64,-.65,6.19,6.57,.68,'bronze',.86,.106,'edge',wind)
+  for j in range(5):
+   P((j-2)*2.29,29.65,-.06,1.025,5.86,.191,'honey' if j!=1 else 'glass',.41,.046,'bronze',wind)
+  for d in [-1,1]:
+   self.pipe([(d*5.88,22.98,20.34),(d*5.67,35.63,15.04),(d*4.67,37.73,13.81)],.203,'edge')
+   self.windows(frame((d*8.57,16.2,17.4),Y,Z,d*X),0,0,.05,5.49,9,'amber')
+   self.slot(wind,d*5.83,29.68,.15,.16,4.27,'amber')
+  P(0,-17.4,21.48,6.12,10.49,1.64,'dark',1.66,.277,'edge')
+  self.rim(maps,0,-19,23.1,4.54)
+  self.stamp(maps,0,-10.7,23.113,4.51,self.serial)
+  self.grille(maps,0,56,6.011,3.61,5.18,10)
+  for d in [-1,1]:
+   B([(-80,9*d,12,3.4,2),(-71,8*d,16,3.51,3.6),(-50,8*d,17,3,3.18),(-40,8*d,17,2.48,2.12)],'dark','pipe')
+   P(9*d,-61,19.1,2,8.61,1.37,'alloy',1,.166,'edge')
+   self.grille(maps,9*d,-61,20.43,1.55,6.49,13)
+  self.batch('下层坞口')
+  self.dock(frame((0,-41,-17.1),X,Y,-Z),10.75,5.9)
+  for j in range(3):self.rim(frame((0,-27,-16.88),X,Y,-Z),(j-1)*8,0,.1,3.69)
+ def beta(self):
+  P=self.panel;B=self.spine
+  for d in (-1,1):
+   self.batch(('左' if d<0 else '右')+' · 四联离子尾舱')
+   F=frame((43*d,-88,-1),X,Z,-Y)
+   P(0,0,-1,13.14,12.21,1.51,'dark',4.86,.205,'edge',F)
+   for j in [-1,1]:
+    for k in [-1,1]:
+     self.nozzle(43*d+6.05*j,-89,-1+5.8*k,5.41)
+   self.windows(F,0,10.82,.51,5.48,8,'ice')
+   for u in [-1,1]:
+    for j in range(3):
+     x=43*d+u*(11.17+j*.61)
+     self.pipe([(x,-87,4),(x,-86,9),(x,-80,12),(x,-68,13),(x,-40,12),(x-3*d,-28,8)],.283,'pipe' if j else 'tarnish')
+   P(42*d,-64,14.61,8.62,12,1.11,'shell',1.49,.19,'edge')
+   P(42*d,-66,15.65,7.9,7.12,.374,'slate',.77,.111,'edge')
+   self.stamp(maps,42*d,-66,16.016,8.8,self.serial)
+   self.grille(maps,42*d,-54.99,15.697,5.46,1.78,4)
+   self.dock(frame((d*42,-23,-.66),X,Z,Y),7.36,4.17)
+   self.batch(('左' if d<0 else '右')+' · 开放式肋架')
+   # Respect the space visible between the spine and both outriggers.
+   self.truss(d)
+   self.windows(frame((36*d,48,0),Y,Z,d*X),0,0,.86,9,14)
+   for x in [18.4,24.2]:
+    P(d*x,43,15.6,2.18,14.7,2.84,'graphite',.81,.142,'edge')
+    self.grille(maps,d*x,43,18.38,1.78,13.61,24)
+  self.batch('下层船坞及尾锥')
+  B([(-83,0,0,6,4),(-71,0,2,11,8),(-59,0,4,10,8),(-43,0,3,8,7)],'shell','edge',.72)
+  for d in [-1,1]:
+   self.nozzle(d*3.3,-83,0,2.46)
+   P(5*d,-44,12.19,2,8,1.46,'oxide',.52,.119,'edge')
+   self.rim(maps,d*4.67,37,22.23,3.5)
+  P(0,-18,16.3,6.18,9.66,2.66,'slate',.82,.16,'pipe')
+  self.grille(maps,0,-18,18.91,6,9.51,15)
+  self.dock(frame((0,52,-16.84),X,Y,-Z),12.6,5.6)
+ def gamma(self):
+  P=self.panel;B=self.spine;t=self.t
+  self.nozzle(0,-79,2,8.01)
+  self.batch('前端舱口 · 分段护颚')
+  F=frame((0,94.94+t*5,-6.5),X,Z,Y)
+  P(0,0,-.41,4.22,3.2,.88,'dark',1.53,.16,'edge',F)
+  self.slot(F,0,0,.5,3.58,.76,'hot')
+  for d in [-1,1]:
+   B([(y,d*x,z,w,h) for y,x,z,w,h in [(10,16,-4,4,4),(27,17,-2,6,6),(40,15,-2,5.7,7),(57,13,-4,5.4,6),(64,12,-5,4,5)]],'slate','pipe',.66)
+   self.transition(d)
+   self.nozzle(d*14,-59,-4,4.56)
+   self.rim(frame((d*19.77,-27,1),Y,Z,d*X),0,0,0,6.3)
+   self.dock(frame((d*18,-11,1.4),Y,Z,d*X),6.9,3.13)
+   self.batch(('左' if d<0 else '右')+' · 折翼骨架')
+   self.hinge(d)
+   for q in [-1,1]:
+    self.pipe([(d*11,-54+q*12,11),(d*20,-54+q*12,17.35),(d*35,-54+q*12,19.86),(d*53,-47+q*11,19.7),(d*64,-35+q*9,14),(d*75,-13+q*7,4.56)],.587,'pipe')
+   B([(-56,53*d,12,5,4),(-47,53*d,15,6,8),(-39,53*d,16,5.72,8),(-35,53*d,12,3.72,6)],'slate','edge',.68)
+   P(53*d,-44,23.1,3,4.84,1.03,'shell',.78,.089,'edge')
+   self.stamp(maps,53*d,-44,24.115,3.88,self.serial,'dark')
+   self.batch(('左' if d<0 else '右')+' · 低垂翼梢')
+   B([(-22,70*d,-4,7,3),(-3,77*d,-6,10,7),(18,80*d,-13,7,7),(42,82*d,-20,5,5),(61+5*t,84*d,-24,3.41,4.11),(66+5*t,84*d,-24,1.74,2.89)],'slate','alloy',.68)
+   for sign in [-1,1]:
+    path=[(14,80,-6.44),(32,81,-12.33),(53,83,-18.11),(61+5*t,84,-20.47)]
+    B([(y,d*(x+sign*1.94),z-.23,.817,.89) for y,x,z in path],'dark','pipe')
+    for u in (-1,1):
+     B([(y,d*(x+sign*1.94+u*.58),z+.659,.258,.341) for y,x,z in path],'cobalt','pipe')
+    for m in [0,1,2]:
+     a,b=V(path[m]),V(path[m+1])
+     for q in range(2+(m==1)):
+      n=2+(m==1)
+      B([(y,d*(x+sign*1.94),z+.634,.38,.173) for y,x,z in (a.lerp(b,(q+.12)/n),a.lerp(b,(q+.89)/n))],'ice','blue')
+   self.slot(frame((d*84,65.96+5*t,-24),X,Z,Y),0,0,.04,1.43,1.08,'ice')
+   self.nozzle(66*d,-35,3,6.54)
+  self.batch('中轴 · 机库与腹甲')
+  self.dock(frame((0,-21,-11.92),X,Y,-Z),9.47,4.71)
+  P(0,-26,18.04,6.87,13.44,3.865,'dust',2.1,.26,'edge')
+  self.grille(maps,0,-24,21.872,5,8.74,12)
+  self.rim(maps,0,-50,21.87,4.53)
+  self.windows(frame((0,15,11),X,Z,Y),0,0,1.14,6.43,9,'ice')
+
+
+ def fasten(self,F,w,h,mat,tag,k):
+  if min(w,h)<.76:return
+  r=self.r;U=self.U;P=self.panel
+  def chip(x,y,z,a,c,m):
+   self.loft([[F(x+u*a,y+v*c,l) for u,v in [(-1,-.7),(.81,-1),(1,.63),(-.7,1)]] for l in (z-.018,z+.012)],m)
+  if r.random()<.59:
+   x=(w-.38)*self.C([-1,1]);y=-h+.51
+   for j in range(min(6,1+int(h/1.22))):
+    yj=y+(2*h-1.02)*(j/max(1,min(5,int(h/1.22))))
+    chip(x,yj,.44,.092,.098,'gap')
+    chip(x,yj,.456,.042,.047,'pipe')
+  if min(w,h)>1.45 and r.random()<.42:
+   x=self.C([-1,1])*(w-.69);y=U(-.47,.47)*h
+   chip(x,y,.44,.173,.59,'dark' if mat!='dark' else 'dust')
+   for j in range(4):
+    chip(x,y-.396+j*.227,.455,.071,U(.029,.078),'stencil' if j>0 else 'ochre')
+  if r.random()<.78:
+   side=self.C([-1,1]);a=U(-.6,.62)*h
+   for l in range(r.randint(4,13)):
+    chip((w-U(.11,.27))*side,a+U(-.23,.23)*h,.441,U(.018,.064),U(.037,.226),'pipe' if l%4 else 'edge')
+  if h>3 and w>2 and r.random()<.3:
+   c=self.C([-1,1])
+   for j in range(r.randint(2,5)):
+    x=U(-.54,.54)*w;y=U(.64,.79)*h*c
+    chip(x,y,.44,U(.012,.037),U(.18,.54),'tarnish' if j==0 else 'alloy')
+ def truss(self,d):
+  P=self.panel
+  # Longitudinal boxes are joined by splayed girders with service conduits.
+  for side in [-1,1]:
+   for j in range(3):
+    y=-68+j*12.36
+    z=side*(8.54+j*.44)
+    for k in [0,1]:
+     u=y+2.26*k
+     self.pipe([(d*7,u,z*.58),(d*13,u,z),(d*20,u+1.5,z),(d*27,u+3,z*1.19),(d*36,u+3,z*.88)],.82 if k==0 else .56,'pipe' if k else 'slate')
+     for n in (13.5,25.61):
+      P(n*d,u+(.4 if n<20 else 2.7),z*(1 if n<20 else 1.14)-1,1.27,1.37,2.15,'dark',.39,.119,'edge')
+    self.tube((d*12,y,z),(d*27,y+11,z*1.13),.369,'edge')
+    self.tube((d*19,y+1,z),(d*19,y+5,-z),.503,'pipe')
+    self.pipe([(d*19,y+1,z),(d*21,y-.2,z-.31),(d*24.1,y-.2,z-.31),(d*25.61,y+2.7,z*1.14)],.241,'tarnish')
+    self.tube((d*24.66,y+.81,z*1.06),(d*25.61,y+2.7,z*1.14),.514,'slate')
+    for t in range(2):
+     self.tube((d*11,y+4+t*.59,z-.73),(d*28,y+8+t*.59,z*1.14-.8),.211,'tarnish' if not t else 'pipe')
+   for x in (13.7,25.6):
+    self.tube((d*x,-69.3,side*9.31),(d*x,-37,side*10.59),.36,'pipe')
+    for j in range(5):P(d*x,-64+5.6*j,side*(9.38+j*.201)-.49,.61,.36,1.03,'alloy',.25,.079,'pipe')
+  for j in range(6+self.t):
+   y=-21+j*5.26;x=18+j*2.72;h=7+j*1.09;ww=1.11 if j%3 else 1.88
+   def ring(t,g,z):return [(d*(u+g),y+v,z) for u,v in xy(0,0,2.21,ww,.61)]
+   profile=[(-h-1,13),(-h+1.28,x-2.1),(-h+3.71,x),(.1,x+1.36),(h-2.21,x),(h+1.73,x-3),(h+1.93,10)]
+   self.loft([ring(y,g,z) for z,g in profile],'slate',lambda a,c: 'alloy' if c%2==0 else 'graphite' if c in (3,7) else 'pipe')
+   for k in [-1,1]:
+    self.tube((12*d,y,h*k*.9),(x*d,y,h*k*.66),.69,'tarnish')
+    P((x-.69)*d,y,k*(h-1.42)-1,2.96,ww+.22,2.22,'dust' if j%2 else 'shell',.64,.136,'alloy')
+    P((x-.81)*d,y,k*(h-1.42)+.98,1.22,ww*.61,.24,'dark',.32,.056,'pipe')
+   for u in [-.49,.49]:
+    self.pipe([(d*(x-.7),y+u,-h+2),(d*(x+2.4),y+u,-h+4),(d*(x+3.49),y+u,0),(d*(x+2.23),y+u,h-2),(d*12,y+u,h+2)],.185,'edge')
+   self.tube((d*10,y,h+1.37),(d*(x-3),y,h+1.37),.612,'slate')
+ def hinge(self,d):
+  P=self.panel
+  for x in (22,43):
+   P(d*x,-52,10.42,4.74,13.89,9.93,'slate',1.52,.243,'edge')
+   P(d*x,-52,20.13,4.35,13.12,.563,'dust',1.12,.13,'pipe')
+   self.rim(maps,x*d,-54,20.66,3.21)
+   self.grille(maps,x*d,-44.1,20.66,2.81,3.24,6)
+  for x in [28,30,33,37]:
+   P(d*x,-52,18.26,.72,9.88,2.47,'pipe',.48,.079,'alloy')
+   for y in (-58,-51,-44):P(d*x,y,20.64,.95,.55,.275,'dark',.22,.063,'edge')
+  for y in [-63,-40]:
+   self.pipe([(d*16,y,14),(d*22,y,20.82),(d*29,y,21.2),(d*44,y,20.84),(d*54,y+4,14.17)],.38,'tarnish')
+  F=frame((51*d,-60,12.1),X,Z,-Y)
+  self.lathe(F,[(-7,6,'dark'),(1.5,6.42,'slate'),(2,5.94,'edge'),(2.2,5.42,'dark'),(2.14,4.61,'tarnish'),(1.83,3.98,'gap'),(2.81,3.47,'pipe')],32,'slate')
+  for u in [-1,1]:
+   self.pipe([(51*d,-60,11+u*3),(60*d,-54,9+u*3),(67*d,-44,8+u*3),(76*d,-29,u*3),(80*d,-14,-2+u*3)],.97,'graphite')
+   for j in range(3):
+    P(d*(63+j*5),-48+j*8,5+u*3-j*2,2.81,3.37,3.71,'slate',.86,.157,'edge')
+ def nightshift(self):
+  P=self.panel
+  for d in [-1,1]:
+   F=frame((d*28.72,10,2.5),Y,Z,d*X)
+   P(0,4.29,-3.81,8.51,.53,5.63,'graphite',.34,.116,'pipe',F)
+   self.slot(F,-2.56,4.31,1.79,3.72,.196,'warm')
+   for j in range(11):
+    y=-.49+j*.96
+    P(y-4.1,3.71,.45,.083,.35,1.53,'pipe',.061,.033,'edge',F)
+   for j in range(3):
+    self.pipe([(d*(23+j*.62),18.5,4.9),(d*(24+j*.62),21.5,5.82),(d*(21+j*.62),32,5.04),(d*(17+j*.62),43,2.01)],.212,'pipe' if j else 'bronze')
+
+
+ def transition(self,d):
+  B=self.spine;P=self.panel
+  # Nested cheek shells and wing fairings follow independent curved stations.
+  for j in range(4):
+   a=[(15,17,6,6),(26,17,6.83,7.3),(39,15.8,6.51,7.91),(53,13.7,5.67,7.09),(62,12.3,4.89,5.8)]
+   u,v=V(a[j]),V(a[j+1])
+   rows=[]
+   for f,r in [(0,.84),(.058,.973),(.21,1),(.82,1),(.94,.982),(.99,.884)]:
+    y,x,w,h=u.lerp(v,f);rows.append((y,x*d,-2-3*(j+f)/4,w*r,h*r))
+   B(rows,['cobalt','slate','cobalt','slate'][j],'cobalt',.506)
+   F=frame((d*(u[1]+u[2]-.81),u[0]+3,-3-j*.66),Y,Z,d*X)
+   P(0,0,-1.56,2.35,2.76,2.61,'dark',.77,.151,'pipe',F)
+   self.hatch(F,0,0,1.04,1.96,2.38,'slate' if j%2 else 'cobalt')
+   for k in range(3):
+    P(.86,-1.06+k*.29,1.189,.53,.052,.072,'stencil' if k else 'ochre',.041,.007,None,F)
+  for j in range(3):
+   y=-36+10*j;x=64+4.74*j;z=5-j*3.62
+   rings=[]
+   for h in range(6):
+    a=h*.2;w=1-.136*abs(2*a-1)**3
+    rings.append([(d*(x+a*4.8+10.56*w*cos(k*tau/18)),y+a*11,z-3.6*a+9.194*w*sin(k*tau/18)) for k in range(18)])
+   self.loft(rings,'cobalt',lambda l,k:'pipe' if l in (1,5) else 'slate' if k%4 else 'cobalt')
+   for side in (-1,1):
+    self.tube((d*(x+side*7),y,z+6.08),(d*(x+4.8+side*7),y+11,z+2.52),.58,'alloy')

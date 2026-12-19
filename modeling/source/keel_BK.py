@@ -1,0 +1,2267 @@
+import bpy as b, sys,random as r, math
+from math import *
+from mathutils import Vector
+mode=sys.argv[-1] if '--' in sys.argv else 'BK'; pre=mode=='BlockingK'
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene;s.name='三体舰队 · 启航';s['舰队名称']='三体舰队'; L=s.collection.objects.link
+s.render.engine='CYCLES';s.view_settings.view_transform='AgX'
+p=b.context.preferences.addons['cycles'].preferences
+try:
+ p.compute_device_type='OPTIX';devs=p.get_devices_for_type('OPTIX')
+ for d in devs:d.use=d.type=='OPTIX'
+except (TypeError,ValueError,RuntimeError):devs=[]
+s.cycles.device='GPU' if any(d.type=='OPTIX' for d in devs) else 'CPU';s.cycles.samples=1 if pre else 32;s.cycles.use_denoising=True;s.cycles.max_bounces=4
+s.render.fps=60;s.frame_end=1800;s.render.resolution_percentage=100
+s.render.resolution_x,s.render.resolution_y=(480,270) if pre else (1280,720)
+s.world=b.data.worlds.new('Vacuum');s.world.color=(.001,.002,.004)
+def obj(name,data,pos):
+ o=b.data.objects.new(name,data);L(o);o.location=pos;return o
+def mat(name,c,m=0,e=0):
+ a=b.data.materials.new(name);a.use_nodes=True
+ q=a.node_tree.nodes.get('Principled BSDF').inputs
+ q['Base Color'].default_value=(*c,1);q['Metallic'].default_value=m
+ q['Emission Color'].default_value=(*c,1);q['Emission Strength'].default_value=e
+ return a
+steel=mat('Titanium',(.23,.26,.29),.65);dark=mat('Carbon',(.034,.041,.05),.5);fire=mat('Fusion',(1,.36,.08),0,17)
+def sun(pos,c,power):
+ a=b.data.lights.new('Sun','SUN');a.energy=power;a.color=c;a.angle=radians(1.0 if power>5 else 10.0)
+ obj('Sun',a,pos).rotation_euler=Vector(pos).to_track_quat('Z','Y').to_euler()
+sun((3.28,5.3,3.89),(1,.822,.673),7.74);sun((-2,-1,-3),(.31,.59,1),2.43)
+sun((3,-4,1),(.52,.715,1),1.18)
+sun((.76,-5,3.5),(.65,.8,1),.92)
+sun((3,-1,-4),(.32,.56,.96),1.05)
+def ball(pos,R,a):
+ b.ops.mesh.primitive_uv_sphere_add(segments=384,ring_count=192,radius=R,location=pos)
+ o=b.context.object;o.data.materials.append(a)
+ for f in o.data.polygons:f.use_smooth=True
+ return o
+planet=mat('Ocean',(.08,.18,.32))
+s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs[0].default_value=(.0004,.0008,.0016,1)
+N=s.world.node_tree.nodes;ln=s.world.node_tree.links.new
+src=N.new('ShaderNodeTexCoord');stars=N.new('ShaderNodeTexVoronoi');stars.inputs['Scale'].default_value=58
+ln(src.outputs['Normal'],stars.inputs[0])
+sky=N.new('ShaderNodeValToRGB');ln(stars.outputs['Distance'],sky.inputs[0])
+for e,pos,color in zip(sky.color_ramp.elements,[0,.029],[(.42,.54,.71,1),(.0018,.0033,.0065,1)]):e.position=pos;e.color=color
+skycolor=sky.outputs[0]
+for freq,radius,col in [(156,.041,(.33,.37,.44)),(295,.048,(.165,.146,.119))]:
+ fineStars=N.new('ShaderNodeTexVoronoi');fineStars.inputs['Scale'].default_value=freq
+ ln(src.outputs['Normal'],fineStars.inputs[0])
+ glow=N.new('ShaderNodeValToRGB');ln(fineStars.outputs['Distance'],glow.inputs[0])
+ for el,pos,color in zip(glow.color_ramp.elements,[0,radius],[(*col,1),(0,0,0,1)]):el.position=pos;el.color=color
+ addSky=N.new('ShaderNodeMixRGB');addSky.blend_type='ADD';addSky.inputs[0].default_value=.68;ln(skycolor,addSky.inputs[1]);ln(glow.outputs[0],addSky.inputs[2]);skycolor=addSky.outputs[0]
+ln(skycolor,N['Background'].inputs[0])
+def texture(a,c,d,scale,planet=False):
+ N=a.node_tree.nodes; link=a.node_tree.links.new;q=N['Principled BSDF'].inputs
+ def noise(scale):
+  n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=8;n.inputs['Roughness'].default_value=.68
+  uv=N.new('ShaderNodeTexCoord');link(uv.outputs['Generated' if planet else 'Object'],n.inputs[0]);return n.outputs[0]
+ def ramp(src,c,d,l,h):
+  n=N.new('ShaderNodeValToRGB');link(src,n.inputs[0])
+  for e,col,v in zip(n.color_ramp.elements,[c,d],[l,h]):e.position=v;e.color=(*col,1)
+  return n.outputs[0]
+ color=ramp(noise(scale),c,d,.435,.595) if planet or a.name not in ('Cargo enamel','Titanium','Oxidised tungsten','Gunmetal','Cold worked rail steel','三体舰队 · 磷灰色缎光钛板') else ramp(noise(scale*.24),c,d,.268,.762)
+ link(color,q['Base Color'])
+ if planet:
+  f=N.new('ShaderNodeLayerWeight')
+  rim=ramp(f.outputs['Facing'],(.004,.014,.035),(.21,.52,1.18),.858,.999)
+  link(rim,q['Emission Color']);geo=N.new('ShaderNodeNewGeometry')
+  dot=N.new('ShaderNodeVectorMath');dot.operation='DOT_PRODUCT';link(geo.outputs['Normal'],dot.inputs[0]);dot.inputs[1].default_value=(.45,.86,-.06)
+  light=N.new('ShaderNodeMapRange');light.inputs[1].default_value=-.18;light.inputs[2].default_value=.726;light.inputs[3].default_value=.19;light.inputs[4].default_value=2.6
+  link(dot.outputs[1],light.inputs[0]);link(light.outputs[0],q['Emission Strength'])
+ else:
+  n=N.new('ShaderNodeBump');n.inputs['Distance'].default_value=.006;link(noise(1.2),n.inputs['Height']);link(n.outputs[0],q['Normal']);
+  # Different finishes on rolled sheet, castings and coatings
+  lo,hi,anis={'三体舰队 · 隔热陶金层':(.294,.608,.16),'Cold worked rail steel':(.405,.56,.12),'Brushed replacement jacket':(.422,.53,.34),'Bead blasted end shells':(.535,.645,.06),'Satin nickel pressure shell':(.269,.4,.25),'Cargo enamel':(.319,.387,.21),'三体舰队 · 磷灰色缎光钛板':(.338,.417,.24),'Titanium':(.254,.352,.27),'Oxidised tungsten':(.291,.377,.19),'Gunmetal':(.462,.587,.03),'Heat stained ceramic':(.26,.37,.18)}.get(a.name,(.44,.62,.0))
+  vec=N.new('ShaderNodeVectorMath');vec.operation='MULTIPLY';vec.inputs[1].default_value=(13.3,1.56,11.72) if a.name in ('Titanium','Cargo enamel','Oxidised tungsten','三体舰队 · 磷灰色缎光钛板') else (2.1,2.3,2.1)
+  link(N.new('ShaderNodeTexCoord').outputs['Object'],vec.inputs[0])
+  grain=N.new('ShaderNodeTexNoise');grain.inputs['Scale'].default_value=1.76;grain.inputs['Detail'].default_value=3;link(vec.outputs[0],grain.inputs[0])
+  rough=ramp(grain.outputs[0],(lo,)*3,(hi,)*3,.305,.685);finish=N.new('ShaderNodeMixRGB');finish.blend_type='MULTIPLY';finish.inputs[0].default_value=.46
+  link(rough,finish.inputs[1]);link(ramp(noise(.19),(.913,)*3,(1.127,)*3,.345,.665),finish.inputs[2]);link(finish.outputs[0],q['Roughness'])
+  (q.get('Anisotropic') or q['Anisotropic IOR Level']).default_value=anis
+  normal=N.new('ShaderNodeNewGeometry').outputs['Normal']
+  tangent=N.new('ShaderNodeVectorMath');tangent.operation='CROSS_PRODUCT';link(normal,tangent.inputs[0]);tangent.inputs[1].default_value=(.03,1,.01)
+  link(tangent.outputs[0],q['Tangent'])
+  if a.name=='Satin nickel pressure shell':
+   # Mild, broad rolling waviness in the reflective jacket
+   wave=N.new('ShaderNodeBump');wave.inputs['Distance'].default_value=240;wave.inputs['Strength'].default_value=.48
+   link(noise(.23),wave.inputs['Height']);link(n.outputs[0],wave.inputs['Normal']);link(wave.outputs[0],q['Normal'])
+texture(planet,(.004,.012,.031),(.016,.035,.053),6,True)
+texture(steel,(.138,.15,.164),(.18,.184,.183),1.72)
+bronze=mat('Heat stained ceramic',(.15,.097,.069),.53)
+ice=mat('Service lamps',(.42,.77,1),0,4)
+ember=mat('Marker',(1,.11,.02),0,9)
+texture(dark,(.024,.029,.037),(.038,.042,.049),4.1)
+texture(bronze,(.088,.057,.039),(.164,.108,.079),.84)
+port=mat('Dock Fresnel',(.48,.75,1),0,1.5)
+scar=mat('Scraped alloy',(.46,.43,.39),.81)
+s.use_nodes=True
+g=b.data.node_groups.new('Lens scatter','CompositorNodeTree');s.compositing_node_group=g
+g.interface.new_socket(name='Image',in_out='OUTPUT',socket_type='NodeSocketColor')
+a=g.nodes.new('CompositorNodeRLayers');h=g.nodes.new('CompositorNodeGlare');h.inputs[1].default_value='Fog Glow';h.inputs['Strength'].default_value=1.02
+out=g.nodes.new('NodeGroupOutput');g.links.new(a.outputs[0],h.inputs[0]);g.links.new(h.outputs[0],out.inputs[0])
+ball((-16.3e6,4.5e6,-21.25e6),16e6,planet)
+plume=mat('Ionised exhaust',(1,.31,.085),0,8)
+N=plume.node_tree.nodes;link=plume.node_tree.links.new
+def mul(x,y):
+ n=N.new('ShaderNodeMath');n.operation='MULTIPLY';link(x,n.inputs[0]);link(y,n.inputs[1]);return n.outputs[0]
+uv=N.new('ShaderNodeTexCoord');sep=N.new('ShaderNodeSeparateXYZ');link(uv.outputs['Object'],sep.inputs[0])
+mp=N.new('ShaderNodeMapRange');link(sep.outputs[1],mp.inputs[0]);mp.inputs[1].default_value=-220;mp.inputs[2].default_value=-45
+v=mp.outputs[0];f=N.new('ShaderNodeLayerWeight')
+inv=N.new('ShaderNodeMath');inv.operation='SUBTRACT';inv.inputs[0].default_value=1;link(f.outputs['Facing'],inv.inputs[1])
+v=mul(v,v);v=mul(v,v)
+tr=N.new('ShaderNodeBsdfTransparent');em=N.new('ShaderNodeEmission');em.inputs[0].default_value=(1,.37,.11,1)
+gain=N.new('ShaderNodeMath');gain.operation='MULTIPLY';gain.inputs[1].default_value=.21
+link(mul(mul(v,v),mul(inv.outputs[0],inv.outputs[0])),gain.inputs[0]);link(gain.outputs[0],em.inputs[1])
+add=N.new('ShaderNodeAddShader');link(tr.outputs[0],add.inputs[0]);link(em.outputs[0],add.inputs[1]);link(add.outputs[0],N['Material Output'].inputs[0])
+N['Principled BSDF'].inputs['Base Color'].default_value=(0,0,0,1)
+cloud=mat('Cirrus',(.48,.54,.615))
+n=cloud.node_tree.nodes;ln=cloud.node_tree.links.new
+noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=10;noise.inputs['Detail'].default_value=11;noise.inputs['Roughness'].default_value=.65;noise.inputs['Distortion'].default_value=.35
+mp=n.new('ShaderNodeMapRange');ln(noise.outputs[0],mp.inputs[0]);mp.inputs[1].default_value= .478;mp.inputs[2].default_value=.617
+fine=n.new('ShaderNodeTexNoise');fine.inputs['Scale'].default_value=230;fine.inputs['Detail'].default_value=8
+blend=n.new('ShaderNodeMixRGB');blend.inputs[0].default_value=.235
+ln(noise.outputs[0],blend.inputs[1]);ln(fine.outputs[0],blend.inputs[2]);ln(blend.outputs[0],mp.inputs[0])
+coord=n.new('ShaderNodeTexCoord').outputs['Generated']
+warp=n.new('ShaderNodeTexNoise');warp.inputs['Scale'].default_value=5.6;warp.inputs['Detail'].default_value=5
+ln(coord,warp.inputs[0])
+shift=n.new('ShaderNodeVectorMath');shift.operation='MULTIPLY_ADD';shift.inputs[1].default_value=(.194,.16,.227);ln(warp.outputs[1],shift.inputs[0]);ln(coord,shift.inputs[2])
+wind=n.new('ShaderNodeVectorMath');wind.operation='MULTIPLY';wind.inputs[1].default_value=(1.2,.71,2.9);ln(shift.outputs[0],wind.inputs[0])
+ln(wind.outputs[0],noise.inputs[0]);ln(coord,fine.inputs[0])
+front=n.new('ShaderNodeTexNoise');front.inputs['Scale'].default_value=3.45;front.inputs['Detail'].default_value=3.5;front.inputs['Roughness'].default_value=.48
+ln(wind.outputs[0],front.inputs[0])
+weather=n.new('ShaderNodeMixRGB');weather.inputs[0].default_value=.438
+ln(blend.outputs[0],weather.inputs[1]);ln(front.outputs[0],weather.inputs[2]);ln(weather.outputs[0],mp.inputs[0])
+relief=n.new('ShaderNodeBump');relief.inputs['Strength'].default_value=.45;relief.inputs['Distance'].default_value=11700;ln(noise.outputs[0],relief.inputs['Height']);ln(relief.outputs[0],n['Principled BSDF'].inputs['Normal'])
+albedo=n.new('ShaderNodeValToRGB');ln(blend.outputs[0],albedo.inputs[0])
+for e,v,c in zip(albedo.color_ramp.elements,[.357,.615],[(.135,.193,.29,1),(.67,.714,.756,1)]):e.position=v;e.color=c
+ln(albedo.outputs[0],n['Principled BSDF'].inputs['Base Color'])
+n['Principled BSDF'].inputs['Roughness'].default_value=.92
+fade=n.new('ShaderNodeMapRange');fade.interpolation_type='SMOOTHERSTEP';fade.inputs[1].default_value=.51;fade.inputs[2].default_value=.94;fade.inputs[3].default_value=1;fade.inputs[4].default_value=0
+ln(n.new('ShaderNodeLayerWeight').outputs['Facing'],fade.inputs[0])
+opacity=n.new('ShaderNodeMath');opacity.operation='MULTIPLY';ln(fade.outputs[0],opacity.inputs[0]);ln(mp.outputs[0],opacity.inputs[1]);ln(opacity.outputs[0],n['Principled BSDF'].inputs['Alpha'])
+ball((-16.3e6,4.5e6,-21.25e6),16029000,cloud)
+high=cloud.copy();high.name='三体舰队 · 高层卷云'
+for nd in high.node_tree.nodes:
+ if nd.bl_idname=='ShaderNodeMapRange' and nd.inputs[1].default_value<.49:
+  nd.inputs[1].default_value=.532;nd.inputs[2].default_value=.635
+ if nd.bl_idname=='ShaderNodeTexNoise' and abs(nd.inputs['Scale'].default_value-10)<.1:
+  nd.inputs['Scale'].default_value=14.12
+high.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.86
+cirrus=ball((-16.3e6,4.5e6,-21.25e6),16051000,high);cirrus.rotation_euler[2]=.018
+armor=mat('Oxidised tungsten',(.155,.164,.17),.72)
+slate=mat('Gunmetal',(.066,.08,.096),.56)
+drive=mat('Ion ribbons',(.19,.59,1),0,19)
+shade=mat('Radiator',(.006,.007,.008),.26)
+texture(armor,(.148,.167,.187),(.181,.194,.207),4.3)
+texture(slate,(.049,.059,.073),(.066,.074,.084),2.8)
+for metal in (armor,steel,slate,bronze):
+ ns=metal.node_tree.nodes;ln=metal.node_tree.links.new;surface=ns['Principled BSDF'].inputs
+ occ=ns.new('ShaderNodeAmbientOcclusion');occ.samples=4;occ.only_local=True;occ.inputs['Distance'].default_value=7900
+ mix=ns.new('ShaderNodeMixRGB');mix.inputs[1].default_value=(.018,.012,.008,1)
+ ln(surface['Base Color'].links[0].from_socket,mix.inputs[2]);ln(occ.outputs['AO'],mix.inputs[0]);ln(mix.outputs[0],surface['Base Color'])
+ edge=ns.new('ShaderNodeNewGeometry')
+ wear=ns.new('ShaderNodeMapRange');wear.inputs[1].default_value=.515;wear.inputs[2].default_value=.64;wear.inputs[4].default_value=.24
+ ln(edge.outputs['Pointiness'],wear.inputs[0])
+ polish=ns.new('ShaderNodeMixRGB');polish.inputs[2].default_value=(.51,.46,.38,1)
+ patches=ns.new('ShaderNodeTexNoise');patches.inputs['Scale'].default_value=3.38;patches.inputs['Detail'].default_value=5;ln(ns.new('ShaderNodeTexCoord').outputs['Object'],patches.inputs[0])
+ chipped=ns.new('ShaderNodeMapRange');chipped.inputs[1].default_value=.37;chipped.inputs[2].default_value=.63;chipped.inputs[3].default_value=.49;chipped.inputs[4].default_value=.824
+ ln(patches.outputs[0],chipped.inputs[0])
+ mask=ns.new('ShaderNodeMath');mask.operation='MULTIPLY';ln(wear.outputs[0],mask.inputs[0]);ln(chipped.outputs[0],mask.inputs[1])
+ roughFinish=ns.new('ShaderNodeMixRGB');roughFinish.inputs[2].default_value=(.16,.16,.16,1);ln(mask.outputs[0],roughFinish.inputs[0]);ln(surface['Roughness'].links[0].from_socket,roughFinish.inputs[1]);ln(roughFinish.outputs[0],surface['Roughness'])
+ ln(mask.outputs[0],polish.inputs[0]);ln(mix.outputs[0],polish.inputs[1]);ln(polish.outputs[0],surface['Base Color'])
+ fineAO=ns.new('ShaderNodeAmbientOcclusion');fineAO.only_local=True;fineAO.samples=4;fineAO.inputs['Distance'].default_value=3020
+ grime=ns.new('ShaderNodeMixRGB');grime.inputs[1].default_value=(.021,.018,.016,1);ln(fineAO.outputs['AO'],grime.inputs[0]);ln(polish.outputs[0],grime.inputs[2])
+ ln(grime.outputs[0],surface['Base Color'])
+scar.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.225
+vessel=mat('Satin nickel pressure shell',(.48,.51,.52),.755)
+texture(vessel,(.37,.428,.475),(.514,.561,.613),.39)
+ceramic=mat('Cargo enamel',(.104,.126,.146),.665)
+texture(ceramic,(.096,.118,.133),(.121,.139,.154),2.9)
+yellow=mat('Baked ochre service paint',(.47,.214,.036),.36)
+rubber=mat('Compliant sealing ring',(.012,.016,.019),.06)
+rubber.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.63
+red=mat('Fleet | iron oxide red',(.32,.027,.012),.24)
+ivory=mat('Fleet | ceramic stencil',(.72,.69,.57),.18)
+texture(red,(.175,.022,.012),(.256,.034,.019),1.38)
+texture(ivory,(.36,.35,.3),(.61,.597,.49),2.31)
+cap=mat('Bead blasted end shells',(.136,.159,.181),.55)
+texture(cap,(.208,.244,.276),(.256,.282,.303),1.42)
+cap.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.31
+rub=mat('Burnished traffic line',(.248,.248,.228),.81)
+rub.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.317
+spun=mat('Brushed replacement jacket',(.32,.37,.44),.695)
+texture(spun,(.288,.355,.417),(.407,.447,.481),.42)
+sill=mat('Cold worked rail steel',(.312,.308,.29),.62)
+texture(sill,(.186,.193,.201),(.324,.32,.297),1.13)
+sheath=mat('三体舰队 · 隔热陶金层',(.18,.207,.221),.42)
+texture(sheath,(.117,.145,.178),(.162,.183,.208),.58)
+# Sparse rectilinear thermal tile seams on the large dorsal ceramic surfaces
+for smat in [sheath,armor,ceramic]:
+ group=smat.node_tree.nodes;ln=smat.node_tree.links.new;inputs=group['Principled BSDF'].inputs
+ tex=group.new('ShaderNodeTexCoord')
+ space=group.new('ShaderNodeVectorMath');space.operation='MULTIPLY';space.inputs[1].default_value=(.149,.081,.194)
+ ln(tex.outputs['Object'],space.inputs[0])
+ tiles=group.new('ShaderNodeTexVoronoi');tiles.inputs['Scale'].default_value=1.;tiles.inputs['Randomness'].default_value=.0
+ ln(space.outputs[0],tiles.inputs[0])
+ edges=group.new('ShaderNodeTexVoronoi');edges.feature='DISTANCE_TO_EDGE';edges.inputs['Scale'].default_value=1.;edges.inputs['Randomness'].default_value=0
+ ln(space.outputs[0],edges.inputs[0])
+ curve=group.new('ShaderNodeValToRGB');ln(edges.outputs['Distance'],curve.inputs[0])
+ for e,l,v0 in zip(curve.color_ramp.elements,[.002,.017],[.64,1.]):e.position=l;e.color=(v0,v0,v0,1)
+ toned=group.new('ShaderNodeMixRGB');toned.blend_type='MULTIPLY';toned.inputs[0].default_value=.113 if smat==sheath else .077
+ ln(inputs['Base Color'].links[0].from_socket,toned.inputs[1]);ln(tiles.outputs['Color'],toned.inputs[2])
+ lining=group.new('ShaderNodeMixRGB');lining.blend_type='MULTIPLY';lining.inputs[0].default_value=.71
+ ln(toned.outputs[0],lining.inputs[1]);ln(curve.outputs[0],lining.inputs[2]);ln(lining.outputs[0],inputs['Base Color'])
+ gloss=group.new('ShaderNodeMixRGB');gloss.inputs[0].default_value=.15 if smat==sheath else .095
+ ln(inputs['Roughness'].links[0].from_socket,gloss.inputs[1]);ln(tiles.outputs['Color'],gloss.inputs[2]);ln(gloss.outputs[0],inputs['Roughness'])
+cover=mat('三体舰队 · 磷灰色缎光钛板',(.121,.138,.151),.62)
+texture(cover,(.114,.131,.146),(.134,.148,.159),1.42)
+# Anisotropic, low-amplitude roughness variation stays local to rolled surfaces.
+for alloy in (cover,armor,steel,slate):
+ ns=alloy.node_tree.nodes;link=alloy.node_tree.links.new;socket=ns['Principled BSDF'].inputs['Roughness']
+ orient=ns.new('ShaderNodeVectorMath');orient.operation='MULTIPLY';orient.inputs[1].default_value=(1.08,.127,1.57)
+ link(ns.new('ShaderNodeTexCoord').outputs['Object'],orient.inputs[0])
+ patch=ns.new('ShaderNodeTexNoise');patch.inputs['Scale'].default_value=.57;patch.inputs['Detail'].default_value=4;link(orient.outputs[0],patch.inputs[0])
+ variation=ns.new('ShaderNodeMapRange');variation.inputs[1].default_value=.32;variation.inputs[2].default_value=.68;variation.inputs[3].default_value=-.028;variation.inputs[4].default_value=.052
+ link(patch.outputs[0],variation.inputs[0]);add=ns.new('ShaderNodeMath');add.operation='ADD'
+ link(variation.outputs[0],add.inputs[1]);link(socket.links[0].from_socket,add.inputs[0]);link(add.outputs[0],socket)
+for alloy in (armor,slate,ceramic,dark,sill,cover):
+ ns=alloy.node_tree.nodes;link=alloy.node_tree.links.new;socket=ns['Principled BSDF'].inputs['Base Color']
+ ao=ns.new('ShaderNodeAmbientOcclusion');ao.samples=6;ao.only_local=True;ao.inputs['Distance'].default_value=25500
+ mask=ns.new('ShaderNodeMath');mask.operation='POWER';mask.inputs[1].default_value=1.39;link(ao.outputs['AO'],mask.inputs[0])
+ shade0=ns.new('ShaderNodeMixRGB');shade0.inputs[1].default_value=(.004,.005,.008,1)
+ link(mask.outputs[0],shade0.inputs[0]);link(socket.links[0].from_socket,shade0.inputs[2]);link(shade0.outputs[0],socket)
+aura=mat('三体舰队 · 霜蓝弧光',(.21,.71,1),0,2.1)
+aur=aura.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+for frame0,value in [(1,1.8),(300,3.25),(710,2.36),(1170,3.8),(1590,2.4),(1800,1.9)]:
+ aur.default_value=value*.52
+ aur.keyframe_insert('default_value',frame=frame0)
+# Dedicated satin jacket. The broad chamfer takes a soft highlight without washing out.
+jacket=mat('甲板 · 烟灰钛包边',(.091,.108,.13),.51)
+texture(jacket,(.09,.107,.124),(.136,.148,.164),.93)
+jb=jacket.node_tree.nodes['Principled BSDF'].inputs
+jb['Specular IOR Level'].default_value=.295
+deckcoat=mat('甲板 · 玄武岩防滑层',(.067,.082,.102),.245)
+texture(deckcoat,(.055,.068,.079),(.087,.103,.125),.48)
+glass=mat('舰桥 · 夹层深蓝玻璃',(.014,.039,.064),.33,.055)
+j=glass.node_tree.nodes['Principled BSDF'].inputs;j['Roughness'].default_value=.167;j['Coat Weight'].default_value=.56
+litpane=mat('舰桥 · 低照明窗',(.64,.44,.243),.16,.83)
+zones={}
+def hull(i):
+ V=[];F=[];I=[]
+ M=[steel,dark,fire,bronze,ice,ember,port,scar,armor,slate,drive,shade,vessel,ceramic,yellow,rubber,red,ivory,cap,rub,spun,sill,sheath,aura,cover,jacket,deckcoat,glass,litpane]
+ rng=r.Random(861+i);U=rng.uniform;C=rng.choice
+ hero=i==0;big=i<=0
+ smooth_faces=[]
+ def beam(profile,a,bevel=.28):
+  # Round only the shoulders of large chamfers, preserving planar centre faces.
+  k=len(V)
+  fillet=max(min(p[3],p[4]) for p in profile)>2.9 and profile[-1][0]-profile[0][0]>5
+  n=48 if fillet else 8
+  for y,x,z,w,h in profile:
+   d=min(w,h)*bevel
+   outline=[(w,h-d),(w-d,h),(-w+d,h),(-w,h-d),(-w,-h+d),(-w+d,-h),(w-d,-h),(w,-h+d)]
+   for idx,(u,v) in enumerate(outline):
+    if not fillet:V.append((x+u,y,z+v));continue
+    left=Vector(outline[idx-1])-Vector((u,v));right=Vector(outline[(idx+1)%8])-Vector((u,v))
+    distance=min(.31*min(left.length,right.length),1.15 if hero else .58)
+    left.normalize();right.normalize()
+    for t in [0,.075,.326,.674,.925,1]:
+     offset=distance*((1-t)**2*left+t*t*right)
+     V.append((x+u+offset.x,y,z+v+offset.y))
+  j=k+n*(len(profile)-1)
+  F.extend([tuple(range(k,k+n)),tuple(reversed(range(j,j+n)))]);I.extend([M.index(a)]*2)
+  for u in range(k,j,n):
+   for v in range(n):
+    if fillet and v%6!=5:smooth_faces.append(len(F))
+    p=u+v;q=u+(v+1)%n;F.append((p,p+n,q+n,q));I.append(M.index(a))
+ def bar(y,Y,x,z,w,h,a):
+  beam([(y,x,z,w,h),(Y,x,z,w,h)],a)
+ def ring(x,y,z,rad,width,h,a,n=96):
+  for j in range(n):
+   A=tau*j/n;B=tau*(j+1)/n;k=len(V)
+   for t in (A,B):
+    for R,Z in [(rad-width,-h),(rad+width,-h),(rad+width,h),(rad-width,h)]:
+     V.append((x+R*cos(t),y+R*sin(t),z+Z))
+   for d in range(4):
+    u=k+d;v=k+(d+1)%4;F.append((u,u+4,v+4,v));I.append(M.index(a))
+ def lathe(x,y,z,profile,mat,vertical=False,N=32):
+  if hero:N=64
+  if role=='Supply' and N==32 and max(r0 for a0,r0 in profile)>6:N=80
+  K=len(V)
+  for ax,R in profile:
+   for k in range(N):
+    u=R*cos(tau*k/N);v=R*sin(tau*k/N)
+    V.append((x+u,y-v,z+ax) if vertical else (x+u,y+ax,z+v))
+  for k in range(len(profile)-1):
+   for j in range(N):
+    if abs(profile[k][0]-profile[k+1][0])>.01:smooth_faces.append(len(F))
+    p=K+N*k+j;q=K+N*k+(j+1)%N
+    F.append((p,p+N,q+N,q));I.append(M.index(mat))
+ def tube(path,radius,a,N=10):
+  start=len(V);points=list(map(Vector,path));axis=Vector((1,0,0))
+  for n,p in enumerate(points):
+   D=(points[min(n+1,len(points)-1)]-points[max(0,n-1)]).normalized()
+   axis=(axis-D*axis.dot(D)).normalized();v=D.cross(axis)
+   for u in range(N):
+    A=tau*u/N;V.append(tuple(p+radius*(axis*cos(A)+v*sin(A))))
+   if n:
+    for u in range(N):
+     k=start+(n-1)*N;f=k+u;g=k+(u+1)%N
+     smooth_faces.append(len(F));F.append((f,g,g+N,f+N));I.append(M.index(a))
+ def hub(side,depth,y,z,radius,material,segments=12):
+  # Axial stepped flange with captive cap
+  start=len(V)
+  for offset,rr in [(-.34,1),(.09,1),(.21,.87),(.21,.65),(.32,.56)]:
+   for m in range(segments):
+    angle=side*m*tau/segments
+    V.append((side*(depth+radius*offset),y+radius*rr*cos(angle),z+radius*rr*sin(angle)))
+  for layer in range(4):
+   for m in range(segments):
+    u=start+segments*layer+m;v=start+segments*layer+(m+1)%segments
+    F.append((u,v,v+segments,u+segments));I.append(M.index([slate,material,material,dark][layer]))
+  F.append(tuple(range(start+4*segments,start+5*segments)));I.append(M.index(material))
+ def engine(x,y,z,R):
+  def shell(P,m):lathe(x,y,z,[(a*R,b*R) for a,b in P],m)
+  shell([(-.45,.74),(-.52,.84),(-.51,.921),(-.47,.96),(-.38,.984),(.3,1.02),(.8,.97),(1.05,1),(3,.75)],slate)
+  if role=='Supply' and R>8:
+   shell([(-.52,.86),(-.523,.882),(-.516,.894)],rub)
+   for m in range(44):
+    a0=tau*m/44;px=x+.925*R*cos(a0);pz=z+.925*R*sin(a0)
+    lathe(px,y,pz,[(-.52*R,0),(-.52*R,.157),(-.46*R,.16)],steel if m%5 else bronze,False,8)
+   for val in [-.22,-.12,.39,.46,.74,1.14,1.21,1.33]:
+    rad=1 if val<1 else 1-.13*(val-1)
+    shell([(val,rad-.034),(val+.014,rad+.019),(val+.038,rad+.02),(val+.054,rad-.03)],bronze if val in [.74,-.12] else dark)
+  for q in [-.37,.07,.61,.92]:
+   shell([(q,.96),(q+.017,1.047),(q+.082,1.047),(q+.106,.96)],steel if q!=.61 else slate)
+  if role=='Supply' or hero and R>8:
+   for k in range(32):
+    ang=k*tau/32
+    X=x+R*.999*cos(ang);Z=z+R*.999*sin(ang)
+    bar(y-.29*R,y+.55*R,X,Z,.031*R,.031*R,steel if k%4 else bronze)
+    bar(y-.39*R,y-.31*R,X,Z,.045*R,.046*R,dark)
+   for u in [-.41,.24,.48]:
+    shell([(u,1.015),(u+.043,1.03)],bronze if u<0 else dark)
+   shell([(-.515,.78),(-.53,.815),(-.515,.834)],bronze)
+  shell([(-.51,.74),(-.15,.55)],bronze)
+  shell([(-.25,0),(-.25,.62)],drive)
+  shell([(-.27,.4),(-.27,.51)],ice)
+  for q in range(12):
+   t=tau*q/12;bar(y-.32*R,y+.86*R,x+R*cos(t),z+R*sin(t),R*.029,R*.031,armor)
+ def crest(side,dep,t,z,h,number):
+  # Three separated chevrons, baked mesh outlines on both hull sides
+  def ink(points,paint=ivory):
+   ids=[]
+   for u,v in points:
+    ids.append(len(V));V.append((side*dep,t+side*u*h,z+v*h))
+   F.append(tuple(ids));I.append(M.index(paint))
+  for m in range(3):
+   th=tau*m/3
+   ink([(u*cos(th)-v*sin(th),u*sin(th)+v*cos(th)) for u,v in [(-.182,.176),(0,.535),(.182,.176),(.062,.176),(0,.296),(-.062,.176)]])
+  ink([(.077*cos(tau*m/8),.077*sin(tau*m/8)) for m in range(8)],red)
+  strokes=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
+  for j,ch in enumerate('%02d'%number):
+   xx=.77+j*.61
+   for c in strokes[int(ch)]:
+    u,v,w,d=dict(a=(.21,.37,.38,.085),b=(.41,.19,.088,.31),c=(.41,-.19,.088,.31),d=(.21,-.37,.38,.085),e=(.01,-.19,.088,.31),f=(.01,.19,.088,.31),g=(.21,0,.38,.08))[c]
+    if ch=='1':
+     u=.21
+     if c=='b':ink([(xx+.04,.27),(xx+.19,.41),(xx+.25,.32),(xx+.04,.16)])
+    ink([(xx+u+du*w*.5,v+dv*d*.5) for du,dv in [(-1,-1),(1,-1),(1,1),(-1,1)]])
+ def build_mantle(x,t,z,k):
+  # Sculpted screen prop. Shared rings on a shape-preserving interpolation.
+  main=hero and k>1.3
+  high=main or i==2
+  def outline(w,h,c=.54):
+   d=min(w,h)*c
+   row=[(w,h-d),(w-d,h),(-w+d,h),(-w,h-d),(-w,-h+d),(-w+d,-h),(w-d,-h),(w,-h+d)]
+   for j,(a,b) in enumerate(row):
+    u,v=row[j-1];m,n=row[(j+1)%8]
+    R=min(.105*hypot(u-a,v-b),.105*hypot(m-a,n-b),.081*min(h,w))
+    p=R/hypot(u-a,v-b);q=R/hypot(m-a,n-b)
+    for ix in range(7 if high else 4):
+     s=ix/(6 if high else 3)
+     yield (a+(u-a)*p*(1-s)**2+(m-a)*q*s*s,b+(v-b)*p*(1-s)**2+(n-b)*q*s*s)
+  def sweep(rows,reverse=False):
+   prev=None
+   for idx,(pts,m) in enumerate(rows):
+    head=len(V);V.extend((x+u*k,t+v*k,z+w*k) for u,v,w in pts)
+    n=len(V)-head
+    def face(f,ma,smooth=False):
+     if smooth:smooth_faces.append(len(F))
+     F.append(f[::-1] if reverse else f);I.append(M.index(ma))
+    if idx==0:face(tuple(range(head,head+n)),m)
+    else:
+     for j in range(n):
+      l=(j+1)%n;face((prev+j,head+j,head+l,prev+l),m,True)
+    prev=head
+   face(tuple(reversed(range(head,head+n))),m)
+  def loft(path,m,sg=1,bevel=.54,marks=(),stride=1.16):
+   # PCHIP avoids width overshoot at the ends of the skin.
+   def slope(j,d):
+    def vel(a,b):return (path[b][d]-path[a][d])/(path[b][0]-path[a][0])
+    if j==0:return vel(0,1)
+    if j==len(path)-1:return vel(j-1,j)
+    a=vel(j-1,j);b=vel(j,j+1)
+    return 2*a*b/(a+b) if a*b>0 else 0
+   ds=[[slope(j,d) for d in range(1,5)] for j in range(len(path))]
+   def surface(y):
+    l=next((j for j in range(len(path)-1) if y<=path[j+1][0]),len(path)-2)
+    A=path[l];B=path[l+1];h=B[0]-A[0];u=(y-A[0])/h;a=u*u*(3-2*u)
+    result=[]
+    for d in range(4):
+     da=(B[d+1]-A[d+1])/h
+     soft=min(1.55,h*.24)
+     v=A[d+1]+(y-A[0])*da
+     if y-A[0]<soft:v+=(ds[l][d]-da)*(y-A[0])*(1-(y-A[0])/soft)**2
+     if B[0]-y<soft:v-=(ds[l+1][d]-da)*(B[0]-y)*(1-(B[0]-y)/soft)**2
+     result.append(v)
+    return result
+   ys=set()
+   for A,B in zip(path,path[1:]):
+    N=max(2,ceil((B[0]-A[0])/(stride if high else 4)))
+    if high:
+     for d in [.08,.19,.38,.62,.92,1.35]:
+      if d<(B[0]-A[0])*.48:ys.update([A[0]+d,B[0]-d])
+    ys.update(A[0]+(B[0]-A[0])*j/N for j in range(N))
+   ys.add(path[-1][0]);start=path[0][0];end=path[-1][0]
+   def mapping(v):
+    a,b,w,h=surface(v)
+    return a,b,w,h
+   grooves=[]
+   for lo,hi,ma in marks:
+    ys.update([lo,hi])
+    if main and ma in (dark,slate) and hi-lo<.8:
+     grooves.append((lo,hi))
+     ys.update([lo-.066,lo+.046,lo+.084,hi-.084,hi-.046,hi+.066])
+   R=min(*path[0][3:],*path[-1][3:],(end-start)*.15)*.16
+   for dv in [0,.05,.22,.49,.8,1]:
+    ys.update([start+dv*R,end-dv*R])
+   def sections():
+    last=start
+    for y in sorted(ys):
+     if y<start or y>end:continue
+     a,b,w,h=surface(y);off=max(0,R-min(y-start,end-y))
+     tr=R-sqrt(max(0,R*R-off*off))
+     for lo,hi in grooves:
+      if lo<=y<=hi:tr+=min(.103,max(0,min(y-lo,hi-y)*1.34))
+     ma=next((ma for l,r,ma in marks if l<=(last+y)/2<r),m)
+     yield ([(a*sg+u,y,b+v) for u,v in outline(w-tr,h-tr,bevel)],ma)
+     last=y
+   sweep(sections())
+   return mapping
+  # Surface-following enamel, seals and fine witness marks. No stacked boxes.
+  def ribbon(path,sg,y0,y1,r0,r1,mat,top=False,offset=.016):
+   N=max(2,ceil((y1-y0)/.45))
+   for j in range(N+1):
+    Y=y0+(y1-y0)*j/N;a,b,w,h=path(Y);p=len(V)
+    for r0x in (r0,r1):
+     u,H=(a+r0x*w,b+h+offset) if top else (a+w+offset,b+r0x*h)
+     V.append((x+k*sg*u,t+k*Y,z+k*H))
+    if j:
+     f=(p-2,p,p+1,p-1)
+     F.append(f if (sg==1)!=top else f[::-1]);I.append(M.index(mat))
+  # Lower dark rebate is wider than the casting, and sinks into the deck.
+  if not main:
+   broad=k>.94 or role=='Escort'
+   loft([(-25,0,-3,5,1),(-12,0,-1,14,4),(10,0,-1,14,4),(29,0,-3,4,1)],slate)
+   loft([(-20,0,-1,4,2),(-4,0,5,10,6),(10,0,7,8,5),(29 if broad else 20,0,6,3,1.35)],ceramic,marks=[(-4,-3.65,dark),(4,5.3,red),(7,7.44,dark)])
+   for sg in [-1,1]:
+    skin=loft([(-21,6,-1,1.4,1),(-8,10,3,4.6,4.2),(4,10,5,4.8,3.5),(18,8,6,3.1,2.58),(36 if broad else 24,6,6,1.88,1.24)],armor,sg,marks=[(-7,-6.45,dark),(4,4.6,slate),(16,16.5,dark)])
+    ribbon(skin,sg,-5,3,-.2,.18,slate)
+    ribbon(skin,sg,-3,1,-.08,.05,aura,offset=.04)
+    if broad:
+     loft([(-14,7,3,2,1),(-3,8,10,3,3),(9,7,12,2.4,2.4),(27,6,12,1.96,1.1)],slate,sg,marks=[(4,5.5,steel)])
+   return
+  loft([(-54,0,-6,8,2),(-29,0,-3,23,4),(-10,0,-3,27,5),(11,0,-3,26,5),(45,0,-6,12,3),(60,0,-8,5,2)],dark)
+  loft([(-49,0,-4,8,2),(-23,0,0,22,4),(-6,0,1,24,5),(12,0,1,23,5),(43,0,-3,11,3),(54,0,-6,4,2)],slate)
+  loft([(-43,0,-4,2,1.3),(-21,0,1,5,3),(-2,0,5,4,4),(17,0,9,3,3),(37,0,9,3.2,2.1),(52,0,8,3,1.3)],dark)
+  belt=[(-21,-20.7,dark),(-9.2,-9,slate),(7,7.3,dark),(19,19.3,dark),(34,34.21,dark)]
+  for sg in [-1,1]:
+   # A single low continuous cheek with a recessed-looking dark service band.
+   side=loft([(-46,9,-3,2.2,1.6),(-27,16,1,5,3.1),(-10,19,3.4,6.4,4.56),(6,19,3.4,6.4,4.56),(23,16,1,5,3.1),(44,10,-4,1.9,1.3)],jacket,sg,.51,belt)
+   ribbon(side,sg,-31,25,-.32,-.21,slate)
+   for a,b0,m in [(-26,-21.2,ivory),(-20.6,-10,red),(-8.8,5.7,red),(8,10,red)]:
+    ribbon(side,sg,a,b0,-.295,-.223,m,offset=.038)
+   ribbon(side,sg,-16,15,-.125,.26,dark)
+   for j in range(4):
+    a=-15.6+j*7.46
+    ribbon(side,sg,a,a+7.21,-.078,.214,slate if j!=1 else steel,offset=.041)
+    for v in [a+.27,a+6.8]:
+     ribbon(side,sg,v,v+.108,-.038,.155,dark,offset=.057)
+    if j in (0,2):
+     for ii in range(8):
+      lo=a+.7+.74*ii
+      ribbon(side,sg,lo,lo+.44,-.01,.146,dark,offset=.058)
+    else:
+     ribbon(side,sg,a+.7,a+5.8,.093,.127,bronze if j==1 else rub,offset=.062)
+     for lo in [a+.7,a+1.27,a+2.14]:
+      ribbon(side,sg,lo,lo+.36,-.022,.046,ivory,offset=.066)
+   for la,lb in [(-30,-22),(-18,-10),(-7,5),(9,16)]:
+    ribbon(side,sg,la,lb,-.35,.31,slate,True)
+    ribbon(side,sg,la+.18,lb-.18,-.309,.272,armor,True,.049)
+    ribbon(side,sg,la+.38,lb-.36,.143,.175,dark,True,.069)
+    for l0 in (la+.35,lb-.5):ribbon(side,sg,l0,l0+.16,-.19,.08,bronze,True,.071)
+   for a in [-23,-18,18,21]:
+    ribbon(side,sg,a,a+.43,-.06,.23,ivory)
+   # Paired sculpted high shoulders with uninterrupted broad faces.
+   ridge=loft([(-41,6,-1,2.4,1.4),(-23,8,5,4.7,3.1),(-6,7,11,5.9,4.45),(10,7,13,5.1,4.1),(28,6,13,4.6,2.75),(51,5,12,2.8,1.59),(57,5,12,2.78,1.59)],ceramic,sg,.38,[(-24,-23.7,dark),(-12,-11.6,dark),(3,3.28,dark),(15,15.4,slate),(26,26.4,dark),(45,45.33,dark),(53,57,slate)])
+   ribbon(ridge,sg,-29,51,-.18,.15,dark,True)
+   for yy0,yy1 in [(-30,-25),(-22,-13.2),(-11,-4),(-3.7,1.9),(5,14),(16,22)]:
+    ribbon(ridge,sg,yy0,yy1,.238,.526,dark,True)
+    ribbon(ridge,sg,yy0+.15,yy1-.15,.274,.498,cover,True,.052)
+    if yy0 in [-22,5]:
+     for j0 in range(11):
+      v0=yy0+.5+j0*.67
+      ribbon(ridge,sg,v0,v0+.371,.29,.47,slate if j0%5 else bronze,True,.073)
+    else:
+     ribbon(ridge,sg,yy0+.39,yy0+1.05,.321,.382,rub,True,.079)
+   ribbon(ridge,sg,-24,-13,-.11,-.035,sill,True,.042)
+   for j in range(9):
+    a=-10+j*1.29;ribbon(ridge,sg,a,a+.78,-.137,.12,steel,True,.048)
+   ribbon(ridge,sg,18,31,-.06,.07,bronze,True,.045)
+   ribbon(ridge,sg,17,42,-.22,.07,slate)
+   ribbon(ridge,sg,28,39,-.12,-.02,aura,False,.044)
+   # Armour is a chamfered extrusion of an industrial silhouette, inclined inward.
+   # All surface details stay beneath the continuous perimeter of the shield.
+   def plate(path,depth,thick,ma,bev=.11,edge=None):
+    n=len(path)
+    if sum(A[0]*B[1]-B[0]*A[1] for A,B in zip(path,path[1:]+path[:1]))<0:path=path[::-1]
+    offsets=[]
+    for ix,A in enumerate(path):
+     B=path[ix-1];C=path[(ix+1)%n]
+     v1=Vector((B[1]-A[1],A[0]-B[0])).normalized()
+     v2=Vector((A[1]-C[1],C[0]-A[0])).normalized()
+     offsets.append((v1+v2)/max(.1,1+v1.dot(v2)))
+    def face(idx,material):
+     F.append(tuple(idx[::sg]));I.append(M.index(material))
+    for j,(d,h) in enumerate([(depth,bev),(depth+bev*.09,bev*.68),(depth+bev*.68,bev*.09),(depth+bev,0),(depth+thick-bev,0),(depth+thick-bev*.68,bev*.09),(depth+thick-bev*.09,bev*.68),(depth+thick,bev)]):
+     base=len(V)
+     for m,(a,b) in enumerate(path):
+      v=a+h*offsets[m].x;u=b+h*offsets[m].y
+      V.append((x+k*sg*(d-.065*(u-8)),t+k*v,z+k*u))
+     if j==0:face(list(reversed(range(base,base+n))),ma)
+     else:
+      for l0 in range(n):
+       p=base+l0;q=base+(l0+1)%n
+       if j!=4:smooth_faces.append(len(F))
+       face([p-n,q-n,q,p],ma if j==4 else edge or ma)
+    face(list(range(base,base+n)),ma)
+   # Irregular panel changes stay within the bearing surface.
+   plate([(-26,1),(-17,7),(-9,9.6),(18,9.6),(25,3),(25,-1),(-22,-1)],10.7,10.12,slate,.48,armor)
+   plate([(-21,5.5),(-14,9.63),(-10,10.03),(16,10.03),(20,7.5),(21,5.5)],11.37,10.01,dark,.14)
+   # Narrow recessed joint and inset inner layer straddle the foot.
+   plate([(-18.6,8.7),(-15.88,11),(-13.91,11.52),(14.85,11.52),(16.36,10.82),(18.1,8.7)],11.2,9.54,rubber,.24,slate)
+   plate([(-15.48,10.55),(-14.13,11.68),(13.73,11.68),(14.95,10.55)],11.81,8.69,shade,.168)
+   plate([(-19.8,6.9),(-15.36,10.11),(-12.7,10.79),(13.05,10.8),(17.77,9.39),(18.9,6.46)],20.48,1.74,ceramic,.09,slate)
+   plate([(-15.99,9.29),(-13.16,10.59),(12.81,10.59),(16.42,9.3),(15.62,8.39),(-15.58,8.39)],22.207,.112,shade,.04)
+   plate([(-8.9,8.78),(-8.37,10.23),(8.12,10.23),(8.95,8.78)],22.31,.16,slate,.037,cover)
+   plate([(-7.64,9.09),(-7.42,9.89),(7.12,9.89),(7.44,9.09)],22.463,.05,dark,.02)
+   for v0 in [-11.44,11.44]:
+    plate([(v0-2.12,8.32),(v0-2.12,10.97),(v0-1.23,11.72),(v0+1.23,11.72),(v0+2.12,10.97),(v0+2.12,8.32)],19.59,2.87,dark,.066,armor)
+    plate([(v0-1.74,8.51),(v0-1.74,10.52),(v0-1.22,11.02),(v0+1.22,11.02),(v0+1.74,10.52),(v0+1.74,8.51)],22.44,.172,slate,.035,armor)
+    for dy in [-.894,.894]:
+     for R0,M0,D0 in [(.268,dark,22.6),(.211,sill,22.656),(.133,slate,22.681)]:
+      plate([(v0+dy+R0*cos(q*tau/16),9.74+R0*sin(q*tau/16)) for q in range(16)],D0,.064,M0,.012)
+   for v0 in [-6.74,-6.11,-5.48,-4.85,4.23,4.86,5.49,6.12]:
+    plate([(v0,9.18),(v0+.39,9.18),(v0+.39,9.82),(v0,9.82)],22.51,.115,sill,.021)
+   plate([(-3.96,9.23),(3.55,9.23),(3.55,9.75),(-3.96,9.75)],22.51,.086,bronze,.027)
+   # Connected core and two opposing faces separated by a deep rebate.
+   body=[(-16,8),(-15,12),(-5,19),(2,22.6),(23,22.6),(32,20.1),(32,17.7),(12,11),(7,7)]
+   plate(body,13.4,5.3,dark,.058,slate)
+   # Recessed access band on the inclined plane facing aft.
+   def slopingFace(v0,v1,lo,hi,lift,material):
+    k0=len(V)
+    for a0,b0 in [(v0,lo),(v0,hi),(v1,hi),(v1,lo)]:
+     hh=12+7*a0
+     V.append((x+sg*k*(b0-.065*(hh-8)),t+k*(-15+10*a0-lift*.574),z+k*(hh+lift*.819)))
+    F.append(tuple(range(k0,k0+4))[::sg]);I.append(M.index(material))
+   slopingFace(.079,.949,13.72,18.35,.024,shade)
+   slopingFace(.099,.928,13.84,18.21,.061,armor)
+   slopingFace(.131,.881,14.04,17.92,.082,dark)
+   for n0 in range(9):
+    v0=.143+.052*n0
+    slopingFace(v0,v0+.027,14.25,17.72,.113,cover if n0%5 else bronze)
+   slopingFace(.621,.865,14.18,17.74,.12,slate)
+   slopingFace(.679,.692,14.38,16.41,.14,rub)
+   slopingFace(.715,.726,14.38,15.54,.14,sill)
+   slopingFace(.743,.801,17.2,17.47,.15,red)
+   for depth in (12.62,18.67):
+    plate([(-14.2,11),(-14.4,12),(-4.6,18.74),(2.32,22.21),(21.75,22.21),(27.1,20.43),(6.1,18.57),(-1.3,13.26)],depth,.84,cover,.059,slate)
+    plate([(-10,10.1),(-1.21,13.09),(6.205,18.43),(30.97,20.33),(30.97,18.32),(11.55,11.85),(6,10.1)],depth,.84,ceramic,.048,slate)
+   plate([(2.1,21.41),(3.2,21.86),(19.7,21.86),(21.07,21.41)],19.507,.047,sill,.015)
+   plate([(-4.4,18.48),(2.43,21.92),(3.6,21.92),(-3.4,18.48)],19.504,.041,red,.012)
+   plate([(1.5,18.98),(3.53,20.73),(19.5,20.73),(21,20.35),(5.86,19.22)],19.5,.06,slate,.016)
+   plate([(4.1,19.95),(4.45,20.27),(13.28,20.27),(12.91,19.95)],19.557,.047,aura,.014)
+   plate([(2.98,14.92),(7.13,17.98),(25.4,19.19),(19.1,17.18)],19.5,.067,dark,.024)
+   for j in range(11):
+    y0=7.62+j*.91;zz=16.14+j*.094
+    plate([(y0,zz),(y0+.6,zz+.09),(y0+1.36,zz+1.24),(y0+.74,zz+1.24)],19.56,.093,sill if j not in [0,10] else bronze,.029)
+   for j in range(3):
+    y0=-12+j*1.05
+    plate([(y0,12.26),(y0+.44,12.26),(y0+1.68,13.87),(y0+1.24,13.87)],19.505,.05,ivory,.012)
+   # Inset service patch, compressed kerf marks and a fine anti-glare strip.
+   def scribe(u,v,end,top,wid,ma,depth=19.51):
+    du=end-u;dv=top-v;A=wid*dv/hypot(du,dv);B=-wid*du/hypot(du,dv)
+    plate([(u+A,v+B),(end+A,top+B),(end-A,top-B),(u-A,v-B)],depth,.021,ma,min(.006,wid*.28))
+   # Fine changes in the surface finish interrupt the specular line.
+   for y0,z0,y1,z1 in [(-12.02,13.88,-10.8,14.69),(-7.13,17.26,-6.94,17.39),(2.61,22.09,4.31,22.09),(6.4,22.09,7.49,22.09),(17.39,22.09,20.84,22.09)]:
+    scribe(y0,z0,y1,z1,.053,slate)
+   for aa,bb in [((-10,14.91),(-7.16,12.05)),((-1.37,19.69),(1.93,18.04)),((15,13.44),(17.21,16.44)),((26.83,18.23),(27.44,18.88))]:
+    scribe(*aa,*bb,.041,dark)
+   for aa,bb in [((-9.76,14.82),(-8.62,13.64)),((-1,19.72),(.062,19.2)),((15.3,13.54),(16.23,14.81))]:
+    scribe(*aa,*bb,.027,sill)
+   for depth in (12.59,19.506):
+    scribe(-13.32,12.37,-5.11,18.1,.042,slate,depth)
+    scribe(-7.39,15.89,-4.5,17.91,.038,sill,depth)
+    scribe(-3.9,18.21,2.2,21.29,.055,dark,depth)
+    scribe(3,21.14,18.3,21.14,.032,slate,depth)
+   for dy in [0,1,1.74]:
+    scribe(9.25+dy,21.49,9.57+dy,21.81,.076,ceramic,19.552)
+   for yy,zz,w0 in [(-8.9,14.95,.46),(-7.4,14.41,.57),(-6.94,14.1,.52)]:
+    scribe(yy,zz,yy+w0,zz+.11,.053,sill)
+   for l0 in range(13):
+    b0=7.03+l0*.78
+    scribe(b0,14.02+l0*.209,b0+.242,14.06+l0*.209,.034,bronze)
+   # Interrupted panel rebates, with an insert on the inside face.
+   for d0 in [12.58,19.503]:
+    scribe(-13.06,12.33,-10.91,13.84,.113,dark,d0)
+    scribe(-9.48,14.77,-6.0,17.06,.085,dark,d0)
+    scribe(-4.31,18.27,-1.84,19.52,.088,bronze,d0)
+    scribe(7.26,21.97,8.19,20.22,.043,slate,d0)
+    scribe(21.2,21.98,21.76,20.39,.057,slate,d0)
+   plate([(-5.02,14.93),(-3.02,16.67),(-.42,17.82),(-2.16,15.22)],19.51,.082,slate,.025)
+   plate([(-4.54,15.13),(-2.77,16.62),(-1.04,17.42),(-2.33,15.39)],19.582,.061,armor,.019)
+   for v0 in [1.3,1.79,3.22]:
+    scribe(v0,13.07+.215*v0,v0+.5,13.72+.215*v0,.081,dark)
+   # Flush seam, inspection hatch, and a restrained boundary of worn bare metal.
+   for yy,zz,diam in [(-5.94,16.48,.177),(-3.94,14.96,.19),(.88,18.77,.158),(6.5,14.68,.18),(9,15.31,.17),(21.37,18.26,.084)]:
+    for R0,M0,D0 in [(diam*1.01,slate,19.504),(diam*.64,sill,19.54)]:
+     plate([(yy+R0*cos(q*tau/12),zz+R0*sin(q*tau/12)) for q in range(12)],D0,.049,M0,.014)
+   for v0,z0 in [(-7.23,15.28),(-6.6,15.67),(-6,16.05)]:
+    plate([(v0,z0),(v0+.15,z0+.08),(v0+.68,z0-.63),(v0+.51,z0-.71)],19.508,.045,slate,.012)
+   plate([(10,14.7),(10.84,15.51),(15.26,16.16),(14.51,15.42)],19.507,.043,slate,.015)
+   for v0 in [10.78,11.28,11.78,12.28]:
+    u0=14.97+.151*(v0-10.78)
+    plate([(v0,u0),(v0+.25,u0+.024),(v0+.48,u0+.34),(v0+.23,u0+.32)],19.545,.05,ivory,.016)
+  # Long, shadowed break between the two shells.
+  loft([(-37,0,-2,2,1.1),(-23,0,2.4,2.12,1.85),(-15,0,5.38,1.87,2.1),(-1,0,10.42,1.69,1.86),(17,0,12.11,1.4,1.63),(43,0,10,1,1)],jacket,marks=[(-28,-27.72,steel),(-22,-21.79,dark),(-8,-7.77,dark),(9,9.33,sill)])
+ def crown(x,t,z,k):
+  head=len(V)
+  build_mantle(x,t,z,k)
+  name='舰背主造型' if hero and k>1.3 else '侧舷造型' if hero and abs(x)>1 else '舰背次级造型'
+  zones.setdefault(i,[]).append((head,len(V),name+' · '+str(round(t))+(' L' if x<0 else ' R' if x>0 else ''),[]))
+ def finish():
+  # Deliberate panel layout is generated on the surface of each shell.
+  mesh=__import__('bpy').data.meshes.new(role);mesh.from_pydata(V,[],F)
+  for a in M:mesh.materials.append(a)
+  mesh.polygons.foreach_set('material_index',I);mesh.update()
+  flags=[False]*len(F)
+  for ix in smooth_faces:flags[ix]=True
+  mesh.polygons.foreach_set('use_smooth',flags)
+  return mesh
+ def carrier(block=False):
+  # Closed chamfered lofts in horizontal slices, in the local coordinates of the mother ship.
+  def level(cx,cy,rx,ry,z,c):
+   c=min(c,rx*.83,ry*.83)
+   return [(cx+dx,cy+dy,z) for dx,dy in [(rx,-ry+c),(rx,ry-c),(rx-c,ry),(-rx+c,ry),(-rx,ry-c),(-rx,-ry+c),(-rx+c,-ry),(rx-c,-ry)]]
+  def bridge(rows,m,edge=None):
+   n=len(rows[0])
+   for j,row in enumerate(rows):
+    p=len(V);V.extend(row)
+    if j==0:F.append(tuple(reversed(range(p,p+n))));I.append(M.index(m))
+    else:
+     for h in range(n):
+      a,b=p+h,p+(h+1)%n
+      F.append((a-n,b-n,b,a));I.append(M.index(edge if edge and j in (1,len(rows)-1) else m))
+   F.append(tuple(range(p,p+n)));I.append(M.index(m))
+  def deck(cx,cy,z,wx,wy,h,c,ma,d=.42,edge=None):
+   d=min(h*.38,wx*.2,wy*.2,d)
+   bridge([level(cx,cy,wx-l,wy-l,k0,c-l*.43) for k0,l in [(z,d),(z+d,0),(z+h-d,0),(z+h,d)]],ma,edge)
+  def tier(track,ma):
+   bridge([level(*args) for args in track],ma)
+  def named(label):
+   nonlocal start
+   zones.setdefault(0,[]).append((start,len(V),label,[]));start=len(V)
+  start=len(V)
+  if block:
+   beam([(-148,0,0,181,32),(65,0,0,220,43),(252,0,0,188,52),(555,0,0,111,42),(871,0,0,72,27),(1052,0,0,5,4)],slate,.65)
+   beam([(100,0,64,18,8),(170,0,82,40,22),(260,0,82,28,14)],armor)
+  # Broad decks. Inner and outer edges follow separate profiles.
+  stations0=[(196,187),(262,231),(346,268),(616,268),(662,230),(735,223),(795,183),(870,162),(901,126)]
+  def width(y):
+   for (v,w),(e,h0) in zip(stations0,stations0[1:]):
+    if y<=e:return w+(h0-w)*(y-v)/(e-v)
+   return 126
+  def shelf(sg,start,end,z,h,inset,inner,ma,bv=.5):
+   rows=[start]+[y for y,d in stations0 if start<y<end]+[end]
+   beam([(y,sg*(width(y)-inset+inner)*.5,z,(width(y)-inset-inner)*.5,h) for y in rows],ma,bv)
+  for sg in (-1,1):
+   # A raked lower body, open-sided galleries and a broad flight deck.
+   beam([(145,sg*120,-12,83,23),(280,sg*127,-18,87,30),(380,sg*127,-24,99,34),(600,sg*130,-24,93,31),(758,sg*95,-14,89,24),(872,sg*66,-8,59,14),(998,sg*38,-3,29,6)],slate,.7)
+   shelf(sg,227,875,-37,6.4,26,17,armor,.77)
+   shelf(sg,218,880,-24,7.3,14,15,ceramic,.55)
+   shelf(sg,207,885,4,20,54,32,dark)
+   shelf(sg,220,894,28,6.5,7,46,armor)
+   shelf(sg,210,896,42.3,14,43,62,slate)
+   shelf(sg,197,901,59,5.5,6,59,dark,.46)
+   shelf(sg,196,901,67.2,4.8,0,55,armor,.57)
+   # Leading and trailing chamfers meet the legacy wedge instead of cutting into the bow.
+   beam([(878,sg*85,54,53,15),(901,sg*72,50,52,22),(927,sg*61,34,43,15),(978,sg*34,20,17,5),(1004,sg*23,11,8,3)],ceramic,.68)
+   if sg<0:
+    beam([(-107,-138,65,61,7),(-62,-142,65,69,7),(110,-144,65,69,7),(195,-128,65,58,7),(224,-121,65,65,7)],armor,.48)
+    beam([(-96,-151,49,31,14),(2,-143,48,52,15),(207,-134,46,49,18)],slate,.67)
+   for j,(ya,yb) in enumerate([(202,262),(262,346),(346,436),(436,527),(527,616),(616,662),(662,735),(735,795),(795,870)]):
+    for v in (ya+2,yb-3):
+     beam([(q,sg*(width(q)-28),3.1,18,23) for q in (v,v+2.32)],steel,.49)
+     beam([(q,sg*(width(q)-24),45,19,11.5) for q in (v,v+3.1)],ceramic,.55)
+  named('01 · 三层舷廊和底舱')
+  # Uninterrupted offset deck and the apron at the bow.
+  deck(0,576,54,64,308,18,19,slate,1.3)
+  deck(0,884,30,66,34,40,15,slate,2.3)
+  for sx in [-132,132]:
+   deck(sx,498,72,52,298,.46,11,deckcoat,.16)
+  deck(-132,52,72,51,148,.46,13,deckcoat,.15)
+  named('02 · 贯通甲板')
+  # Two separated superstructures with broad cantilevered control decks.
+  for idx,(cx,cy,sc) in enumerate([(-37,482,1.),(-36,650,.67)]):
+   def box(dx,dy,z,rx,ry,H,C,m,b=.55,e=None):
+    deck(cx+dx*sc,cy+dy*sc,72+z*sc,rx*sc,ry*sc,H*sc,C*sc,m,b*sc,e)
+   def base(seq,ma):
+    tier([(cx+x*sc,cy+v*sc,r*sc,w*sc,72+z*sc,c*sc) for x,v,z,r,w,c in seq],ma)
+   def line(dx,dy,z,dx1,dy1,z1,rad,m):
+    tube([(cx+dx*sc,cy+dy*sc,72+z*sc),(cx+dx1*sc,cy+dy1*sc,72+z1*sc)],rad*sc,m,10)
+   def post(x,y,z,h,r,m):
+    lathe(cx+x*sc,cy+y*sc,72+z*sc,[(0,0),(0,sc*r),(h*sc,sc*r*.79),(h*sc,0)],m,True,20)
+   if idx:
+    # Low machinery island, aft-facing galleries, twin offset service fins.
+    box(0,0,-2,47,91,11,12,slate)
+    base([(0,0,8,44,84,13),(0,1,28,38,76,14),(0,1,35,38,76,14)],ceramic)
+    box(0,1,35,40,78,4,12,steel)
+    box(-2,-10,39,32,55,7,12,glass)
+    box(-2,-10,46,36,58,2.7,10,cover)
+    for n0 in range(16):
+     box(30,-53+5.3*n0,40,.15,1.76,2.62,.09,litpane if n0 in [3,7,8,12] else slate)
+    for side in [-1,1]:
+     base([(side*18,15,48,10,32,5),(side*18,21,73,9,21,4),(side*18,30,87,6,11,3)],slate)
+     box(side*18,29,86,6.8,11.7,2.8,3,armor)
+     box(side*18,29,88,4.8,9,.7,2,dark)
+     for a0 in range(7):
+      box(side*18,22+2.36*a0,88.7,4,.51,.68,.18,sill)
+     for a0 in range(4):
+      box(side*38.75,-50+23*a0,16,1.4,8.1,15,1,slate)
+      for v0 in range(4):box(side*40.18,-50+23*a0,17+v0*3.13,.21,7,1.17,.15,steel)
+     post(side*29,-41,47,18,1.1,sill)
+     post(side*29,-41,63,10,.54,bronze)
+     box(side*29,-41,73,.69,.69,1,.3,ember)
+    box(0,-28,48,15,22,6,5,armor)
+    post(0,-28,54,4,10,slate)
+    lathe(cx,cy-28*sc,72+58*sc,[(sc*h,sc*r) for h,r in [(0,10),(4,9.7),(8,7.5),(10,3.5),(10.4,0)]],sheath,True)
+    named('04 · 辅助塔楼')
+    continue
+   box(0,0,-3,47,82,12,19,slate,2.3)
+   base([(0,0,7,44,80,19),(0,-2,26,37,62,14),(0,1,29,35,60,13)],jacket)
+   box(0,1,29,37,63,3.2,15,steel)
+   box(0,1,32,32,59,6,12,glass)
+   base([(0,1,38,34,60,12),(-3,4,54,27,47,11),(-5,5,67,26,39,9)],ceramic)
+   box(-2,4,56,31,49,4,12,armor)
+   base([(-4,4,66,29,42,9),(-2,8,75,38,53,12)],slate)
+   box(-2,8,75,39,54,3.6,13,cover)
+   base([(-2,8,78.6,35,52,12),(-2,8,86,38.8,55,12)],glass)
+   box(-2,8,86,41,57,4,14,jacket,1.05)
+   box(-5,4,90,26,39,3,8,slate)
+   base([(-8,-2,92,15,20,5),(-10,5,119,7,11,2.6)],armor)
+   box(-10,5,117,11,15,4,3,steel)
+   # Glazing with metal mullions on all four faces.
+   rt=r.Random(1315)
+   for sign in [-1,1]:
+    for j in range(23):
+     v0=-31+j*3.52
+     line(-2+sign*35.12,v0,78.55,-2+sign*38.89,v0,86,.28 if j%5 else .56,sill)
+     if j<22 and rt.random()<.68:
+      v=cy+v0+1.68
+      beam([(v-1.41,cx-2+sign*36.68,81.34,.21,1.24),(v+1.41,cx-2+sign*36.68,81.34,.21,1.24)],litpane if j not in [2,3,19] else port)
+     box(sign*32.12,v0,33,.19,1.37,2.4,.16,litpane if j%7 in [0,1,2,5] else glass)
+    for j in range(13):
+     u=-24+j*3.67
+     line(u,8+sign*52.13,78.41,u,8+sign*55.11,86,.32,steel)
+     if j in [0,1,3,5,6,7,9,10]:
+      line(u+.51,8+sign*53.21,81,u+3.21,8+sign*53.21,81,.62,litpane)
+    box(0,sign*63,31,19,1.28,2.1,.69,slate)
+    for v0 in [-39,-25,16,29,45]:
+     box(sign*32,v0,34,3.83,1.56,5.41,.8,slate)
+    for dx,dy,ht in [(24,35,29),(26,-28,18),(-1,-37,24)]:
+     post(sign*dx-2,dy,89,ht*.6,1.18,steel)
+     post(sign*dx-2,dy,89+ht*.6,ht*.4,.49,armor)
+     if ht==29:box(sign*dx-2,dy,89+ht,.52,.52,.85,.19,ember)
+    for j0 in range(6):
+     v=-44+16*j0
+     box(sign*38.7,v,12,2.52,6.4,13.6,1.4,slate)
+     box(sign*41.3,v,14,.34,4.89,9.47,.29,dark)
+     for nq in range(5):
+      box(sign*41.72,v,14.66+1.88*nq,.29,4.42,.53,.21,armor if j0!=4 else bronze)
+    for q in range(5):
+     v=-24+13.05*q
+     box(sign*26-4.25,v,60,1.01,5.8,5,.67,slate)
+     box(sign*27-4.13,v,61,.35,4.6,1.5,.16,litpane if q!=1 else glass)
+    for j in range(11):
+     v=cy-36+j*8.3
+     bar(v,v+4.85,cx+sign*37-2,72+88,.45,.25,bronze if j==9 else dark)
+    box(-2+sign*39,0,90,1,1,.72,.39,ember)
+    box(-10+sign*12,5,102,2.2,16,2.5,1.21,cover)
+    line(-10+sign*11,4,92,-10+sign*22,6,106,1.03,sill)
+    post(-10+sign*21,6,105,13.6,.7,steel)
+   post(-10,5,120,12,2.08,slate)
+   post(-10,5,132,15,.71,steel)
+   post(-10,5,147,1.12,.91,ember)
+   box(-10,4,125,17,3,1.56,1,steel)
+   box(-10,4,126.5,16.1,2,2.8,.63,slate)
+   for q in range(4):box(-10,-12,99+3.68*q,7.81,.56,1.22,.41,slate)
+   # Rear terrace and its set-back service housing.
+   box(-2,-47,40,18,14,7,4,slate)
+   box(-2,-57,42,13,6,3,1.4,cover)
+   for q in range(8):box(-12+q*3,-63,43.2,1.14,.11,1.21,.06,glass if q%3 else litpane)
+   post(13,21,92,4.4,6.9,slate)
+   lathe(cx+13,cy+21,168,[(0,6.1),(2.6,5.7),(4.76,4.4),(6.21,2.36),(6.7,0)],sheath,True)
+   named('03 · 主舰岛')
+  if block:return
+  # Deck striping is part of the geometry and follows the direction of the ship.
+  def stripe(xa,ya,xb,yb,half,m,z=72.5):
+   u=xb-xa;v=yb-ya;l=hypot(u,v);u,v=-v*half/l,u*half/l
+   n=len(V);V.extend([(xa-u,ya-v,z),(xb-u,yb-v,z),(xb+u,yb+v,z),(xa+u,ya+v,z)])
+   F.append(tuple(range(n,n+4)));I.append(M.index(m))
+  for sg in [-1,1]:
+   x=sg*132;lo=-77 if sg<0 else 226;hi=770
+   stripe(x,lo,x,hi,29.4,slate)
+   stripe(x,lo,x,hi,26.3,deckcoat,72.552)
+   for dx in [-1,1]:
+    for off,rad,m in [(32,.77,ivory),(34,.51,dark),(39,.43,yellow)]:
+     stripe(x+dx*off,lo,x+dx*off,hi,rad,m,72.582)
+    for j0 in range(int((hi-lo)/18)):
+     y=lo+j0*18
+     stripe(x+dx*30.1,y,x+dx*30.1,y+4.6,.49,sill,72.6)
+     if j0%2==1:bar(y,y+1.2,x+dx*41.6,72.82,.53,.24,port if j0%6!=1 else yellow)
+    for n0 in range(6):
+     xx=x+dx*(5+n0*4)
+     stripe(xx,lo+5,xx,lo+26,.98,ivory,72.597)
+   for j0 in range(int((hi-lo-30)/21)):
+    y=lo+31+j0*21
+    stripe(x,y,x,y+11.7,.72,ivory if j0%7 else yellow,72.609)
+    if j0%4==0:
+     for dx in [-1,1]:stripe(x+dx*6,y,x+dx*21,y-4,.84,ivory,72.615)
+   for y in range(lo+30,hi-1,42):
+    stripe(x-45,y,x+45,y,.187,dark,72.573)
+   for j0 in range(4):
+    x0=x+(-1)**j0*(9+j0*2.73)
+    stripe(x0,lo+38,x0+.93,lo+129+j0*37,.29,slate,72.595)
+   for dx in [-1,1]:
+    stripe(x+dx*23,hi-51,x+dx*23,hi-24,2.35,red,72.6)
+   # Parking pads, service cranes and distinct parked transfer craft.
+   for n0,y0 in enumerate([318,534,604,696]):
+    xo=sg*(201 if n0!=3 else 194)
+    deck(xo,y0,72,21,26,.41,5,slate,.117)
+    deck(xo,y0,72.41,19.4,24.5,.32,4,cover,.085)
+    for dx in [-16,16]:
+     stripe(xo+dx,y0-20,xo+dx,y0+20,.59,bronze,72.781)
+     for q in range(6):
+      v=y0-18+q*6
+      stripe(xo+dx,v,xo+dx,v+2.43,.58,ivory,72.81)
+    if n0==(1 if sg<0 else 2):continue
+    # Small, folded-wing deck tenders. A little asymmetry conveys ongoing work.
+    baseX=xo+(-2 if n0==1 else 1.5)
+    for sign in (-1,1):
+     bar(y0-6,y0+4,baseX+sign*3,73.5,.5,.91,dark)
+     beam([(y0-11,baseX+sign*10,74.8,1.42,.64),(y0-6,baseX+sign*7,75.4,5.35,1.02),(y0+7,baseX+sign*3,75,1.41,.42)],armor if n0%2 else sheath)
+     beam([(y0-10,baseX+sign*5,75,1.7,1.31),(y0,baseX+sign*4,75.6,1.63,1.35),(y0+4,baseX+sign*3.75,75.46,.66,.43)],slate)
+     if n0==0:beam([(y0-9,baseX+sign*10,79,.47,.62),(y0-4,baseX+sign*7,77,1.13,2.7),(y0+3,baseX+sign*3,75,.55,.61)],ceramic)
+    beam([(y0-12,baseX,75.61,3.4,1.02),(y0-5,baseX,76.39,4.6,2.24),(y0+6,baseX,76,3.15,1.83),(y0+14+n0,baseX,75.18,.57,.52)],sheath,.64)
+    beam([(y0-2,baseX,78,1.65,.41),(y0+3,baseX,78,1.85,.98),(y0+8,baseX,76.67,.86,.42)],glass)
+    bar(y0-8,y0-6,baseX,78.1,2.34,.25,red)
+   for j0 in range(8):
+    v=361+j0*30.2
+    deck(245*sg,v,72,14,13,.52,3.2,dark,.12)
+    for u in range(7):bar(v-10+3.1*u,v-8.8+3.1*u,sg*245,72.76,12,.27,steel if u!=1 else bronze)
+  named('05 · 标线与作业艇')
+  # Deck elevators, stowed winches and circular approach markings.
+  for xo,y0 in [(24,336),(28,592),(18,765)]:
+   deck(xo,y0,72.02,39,44,.62,7,slate,.17)
+   deck(xo,y0,72.63,36.8,41.1,.36,6.2,deckcoat,.13)
+   ring(xo,y0,73.06,26.28,.83,.031,ivory,80)
+   ring(xo,y0,73.08,21.63,.29,.044,bronze,80)
+   for d in [-1,1]:
+    stripe(xo+d*7,y0-11,xo+d*7,y0+11,1.37,ivory,73.083)
+    for q in range(7):bar(y0-33+q*10,y0-28+q*10,xo+d*35.32,73.1,.55,.14,yellow if q%3 else port)
+   stripe(xo-7,y0,xo+7,y0,1.12,ivory,73.1)
+  for sg in [-1,1]:
+   for y0,y1 in [(214,262),(262,346),(346,616),(616,662),(662,735),(735,795),(795,870)]:
+    for ofs,h0,w0,m in [(4.6,72.1,.92,ivory),(9.5,72.11,.42,dark)]:
+     stripe(sg*(width(y0)-ofs),y0,sg*(width(y1)-ofs),y1,w0,m,h0)
+    count=max(1,round((y1-y0)/34))
+    for j0 in range(count):
+     v=y0+(y1-y0)*j0/count;e=y0+(y1-y0)*(j0+1)/count
+     def rim(a,b,z,depth,w0,h0,m):
+      beam([(p,sg*(width(p)-depth),z,w0,h0) for p in [a,b]],m,.4)
+     rim(v+.24,e-.23,66.86,-.02,.69,2.73,slate if j0%4 else ceramic)
+     rim(v+.42,e-.38,68.63,-.8,.163,.27,sill)
+     rim(v+.58,e-.54,27.9,6.84,.62,2.72,cover if j0%3 else slate)
+     rim(v+1,e-1,-24.2,13.73,.61,1.64,slate)
+     for row in [0,1]:
+      za=[9,44][row];dx=[44,35][row]
+      rim(v+1,e-1,za,dx,4,8.2,shade)
+      rim(v+1,e-1,za-7,dx-5,1.48,.71,armor)
+      for q in range(4):
+       yv=v+3.1+q*(e-v-5)/4
+       rim(yv,yv+2.14,za+2,dx-4.3,.46,.61,litpane if (j0+q+row)%5 else port)
+     if j0%3!=1:
+      for h0 in [-10,17,35,53]:
+       rim(v+2,v+4,h0,17,14,1.59,ceramic)
+      beam([(v+3,sg*(width(v+3)-16),-16,1.73,2.31),(e-3,sg*(width(e-3)-16),21,1.73,2.31)],armor,.44)
+      beam([(v+3,sg*(width(v+3)-16),54,1.19,1.73),(e-3,sg*(width(e-3)-16),35,1.19,1.73)],steel,.43)
+     else:
+      rim(v+2,e-2,7.4,20,7,9.73,ceramic)
+      rim(v+4,e-4,7.5,12.9,.47,7.4,cover)
+      for q in range(5):rim(v+6,e-6,3.4+q*1.96,12.24,.38,.39,dark)
+     rim(v+1.86,v+4.51,66.72,-.93,.29,.68,ember if (j0+row)%5==0 else port)
+     if y0==346 and j0 in [2,3]:
+      rim(v+.61,e-.65,66.6,-1,.31,2.21,red)
+     if j0%2==0:
+      rim(v+5,e-5,32,9,.67,1.26,dark)
+      for j1 in range(3):rim(v+7+2.91*j1,v+8.5+2.91*j1,32,8.27,.2,.58,litpane)
+   # Ventral trim and stepped belly.
+   for j0 in range(6):
+    v0=318+j0*51
+    bar(v0,v0+46,sg*146,-54,35,3.8,ceramic if j0!=2 else armor)
+    bar(v0+2,v0+44,sg*156,-57.89,16,.31,dark)
+    for n0 in range(6):bar(v0+3+6*n0,v0+6+6*n0,sg*156,-58.33,14,.27,steel)
+   for n0 in range(3):
+    beam([(203,sg*(135+15*n0),-30,5,10),(376,sg*(135+15*n0),-55,5,6),(650,sg*(135+15*n0),-50,5,6),(785,sg*(82+12*n0),-38,3.7,2)],slate)
+  named('06 · 升降平台及舷侧细节')
+ if pre:
+  if hero:carrier(True)
+  else:
+   length={'Escort':186,'Strike':131,'Supply':207,'Watch':156}[role]
+   w={'Escort':31,'Strike':26,'Supply':36,'Watch':33}[role]
+   beam([(-length*.5,0,0,w,9),(0,0,0,w,12),(length*.5,0,0,w*.29,4)],armor,.49)
+  return finish()
+ if not hero:
+  length={'Escort':186,'Strike':131,'Supply':207,'Watch':156}[role]
+  wide={'Escort':18,'Strike':14,'Supply':26,'Watch':16}[role]
+  y=-length*.5;w=wide
+  beam([(y,0,0,.65*w,7),(y+22,0,0,w,11),(-y*.6,0,0,.65*w,8),(-y,0,0,w*(.45 if role=='Supply' else .12),3)],armor,.76)
+  for side in (-1,1):
+   x=side*w*.52
+   bar(y-5,y+23,x,0,w*.33,6,dark)
+   engine(x,y-8,0,min(w*.34,7))
+   if role=='Strike':
+    variant=(i-5)%9
+    if variant==0:
+     beam([(-72,side*27,-8,4,3),(-47,side*23,-2,14,7),(12,side*16,0,9,5),(67,side*9,1,3,2)],armor,.57)
+     beam([(-55,side*24,6,8,1),(-23,side*20,7,9,3),(33,side*13,5,5,1.4)],slate,.56)
+     beam([(-65,side*39,-15,2,2),(-37,side*29,-4,8,6),(-3,side*17,1,6,3)],ceramic)
+     engine(side*26,-70,-5,4.3)
+    elif variant==1:
+     beam([(-71,side*36,19,3,1),(-40,side*31,12,7,4),(21,side*12,2,7,4)],slate)
+     beam([(-72,side*25,0,6,4),(-42,side*23,0,13,6),(21,side*17,-1,10,5),(48,side*12,-3,5,2)],armor,.46)
+     beam([(-68,side*23,-10,4,2),(-27,side*21,-7,8,2),(21,side*15,-3,5,1)],ceramic)
+     bar(-52,-45,side*31,15,3,.51,red)
+     engine(side*24,-75,0,5.1)
+    else:
+     beam([(y-14,side*56,-5,2,1),(y+13,side*28,0,26,3),(16,side*11,1,6,5)],steel)
+     bar(y-11,y+24,side*24,0,4.6,5,slate)
+     engine(side*24,y-12,0,4)
+     beam([(y-18,side*43,7,1,1),(y+14,side*26,4,17,2),(32,side*10,2,2,1)],armor)
+     bar(y+12,y+17,side*38,.6,9,2.3,bronze)
+    beam([(-22,side*10,9,6,3),(12,side*9,9,8,5),(58,side*6,3,2,2)],ceramic,.69)
+   if role=='Supply':
+    engine(side*27,y-7,0,12)
+    for m in range(15):
+     ang=(m+.25)*tau/15
+     xx=side*(27+11.96*cos(ang));zz=11.96*sin(ang)
+     lathe(xx,-94,zz,[(-4.7,.142),(-1.45,.149),(-1.36,.209),(-.81,.21),(-.62,.14),(1.3,.14)],bronze if m%4==1 else steel,False,8)
+    # Interrupted heat shields at the aft service deck
+    for st0,stop0 in [(.14,1.09),(1.45,1.98),(2.63,3.2),(4.0,4.56),(5.17,5.49)]:
+     # Shared arc vertices for continuous reflection across the protective skin
+     steps=40
+     last0=len(V)
+     for k0 in range(steps+1):
+      ang=st0+(stop0-st0)*k0/steps
+      for pos0,rad in [(-4.2,12.3),(-3.62,12.8),(-3.45,12.819),(-.5,13.08),(1.6,13.134),(3,13.13),(5,12.99),(6.67,12.7),(7,12.03)]:
+       V.append((side*(27+rad*cos(ang)),y-7+pos0+.77*sin(2*ang),rad*sin(ang)))
+      if k0==0:continue
+      for a2 in range(8):
+       f0=last0+(k0-1)*9+a2
+       if a2 not in (0,7):smooth_faces.append(len(F))
+       F.append(tuple([f0,f0+1,f0+10,f0+9][::side]));I.append(M.index(slate if a2 in (0,7) else steel if st0<1 else ceramic))
+    beam([(32,side*17,0,21,16),(66,side*15,0,19,14),(81,side*13,0,16,12),(97,side*10,1,12,8),(107,side*7,1,7,4),(110,side*5,1,5,2)],slate,.71)
+    for up0 in [-1,1]:
+     beam([(65,side*30,up0*6,4,3),(78,side*26,up0*6,4,3.8),(95,side*17,up0*4,5,2.9),(108,side*9,up0*2,3,1)],ceramic,.64)
+     beam([(68,side*32,up0*3,2,.5),(84,side*27,up0*2.6,2.1,.7),(100,side*18,up0*2,1,.3)],steel)
+    for m0 in range(8):
+     v=75+m0*3.6
+     beam([(v,side*(31-(v-75)*.48),0,1.26,1.5),(v+3.3,side*(29.45-(v-75)*.48),0,1.22,1.38)],dark)
+     if m0 in (0,2,3,6):bar(v+.3,v+1,side*(32.2-(v-75)*.48),.35,.16,.19,port)
+    # Backbone, transfer lines and variable length cargo cradles
+    bar(-88,68,side*21,0,9,8,slate)
+    for z in [-10,10]:
+     bar(-85,62,side*16,z,3,2,steel)
+     for u in [0,3]:
+      lathe(side*(17+u),0,z*1.34,[(-84,1.1),(42,1.1)],bronze if u else steel)
+     for p0 in [-84,32]:
+      bar(p0-2,p0+4,side*18,z*1.29,5,3,slate)
+      bar(p0-2.4,p0+1,side*18,z*1.46,4,.6,armor)
+     for p0 in [-76,-61,-34,-23,0,21]:
+      bar(p0,p0+1,side*18,z*1.34,5,1.45,dark)
+      for u in [0,3]:
+       lathe(side*(17+u),p0,z*1.34,[(-.35,1.15),(0,1.58),(1,1.58),(1.2,1.11)],steel,False,12)
+     for u in [0,3]:
+      X=side*(17+u)
+      for py in [-78,-57,-22,27]:
+       lathe(X,py,z*1.34,[(-1.8,1.07),(-1.32,1.46),(-.42,1.46),(-.31,1.19),(.33,1.19),(.47,1.46),(1.26,1.46),(1.8,1.07)],steel,False,20)
+       lathe(X,py,z*1.34,[(-.33,1.29),(.3,1.29)],rubber,False,16)
+      bar(39,45,X,z*1.21,1.52,2.95,slate)
+      lathe(X,39,z*1.34,[(-1.6,1.1),(-.93,1.45),(1,1.45)],bronze,False,20)
+    for k in range(20):
+     v=-80+5.5*k
+     bar(v,v+5.28,side*7,11.1,6.8,.48,slate if k%5 else steel)
+     bar(v+.2,v+5,side*10,11.76,2.7,.32,armor)
+     if k%4:
+      for m in range(4):bar(v+.4+m,v+.93+m,side*4,11.8,2.6,.34,dark)
+    t=-80
+    for j,span in enumerate([(46,27,39,25),(32,55,24,26),(60,33,44),(35,32,40,30)][[8,9,17,18].index(i)]):
+     end=t+span-3
+     x=side*32
+     tank=(j+i+(side==1))%3!=0
+     R=14 if tank else 12
+     for p0 in [t+3,end-4]:
+      bar(p0,p0+2,side*27,0,17,5,dark)
+      for k in [-1,1]:
+       beam([(p0-1,side*15,k*10,2,2),(p0+4,side*32,k*15,2,1.5)],steel)
+     if tank:
+      dome=[(0,0),(0,7),(.37,8.65),(1.06,10.41),(2.1,12.03),(3.32,13.11),(4.57,13.73),(6,R)]
+      lathe(x,t,0,dome,cap,False,80)
+      lathe(x,t,0,[(6,R),(span-9,R)],(spun if (i+j)%2 else vessel),False,80)
+      lathe(x,end,0,[(-p,q) for p,q in dome[::-1]],cap,False,80)
+      # Broken longitudinal jacket seams and a satin repair panel
+      for a0,a1 in [(.18,.198),(.81,.84),(1.06,1.082),(-.95,-.924),(-.35,-.32)]:
+       for p0,p1 in [(t+6.8,(t+end)/2-.35),((t+end)/2+.35,end-6.8)]:
+        q0=len(V)
+        for v0,ang in [(p0,a0),(p0,a1),(p1,a1),(p1,a0)]:
+         V.append((x+side*14.046*cos(ang),v0,14.046*sin(ang)))
+        F.append(tuple(range(q0,q0+4))[::-side]);I.append(M.index(slate))
+      if (i+j)%2 and span>=25:
+       for az in [.28,.32]:
+        for m0 in range(6):
+         angle=az+.089*m0
+         g0=len(V)
+         for yy,ang in [(t+7,angle),(t+7,angle+.043),(t+8,angle+.043),(t+8,angle)]:
+          V.append((x+side*14.085*cos(ang),yy,14.085*sin(ang)))
+         F.append(tuple(range(g0,g0+4))[::-side]);I.append(M.index(steel if m0!=3 else bronze))
+      if (i+j)%2==0:
+       for py in [t+8,end-8]:
+        lathe(x,py,0,[(-.38,14.01),(-.32,14.11),(.27,14.11),(.38,14.01)],rub,False,64)
+      if span>44:
+       for ang in [.56,.624]:
+        xx=x+side*15.18*cos(ang);zz=15.18*sin(ang)
+        lathe(xx,t,zz,[(5,.32),(span-8,.32)],bronze if ang>.6 else steel,False,12)
+        for v0 in [t+6,end-6,(t+end)*.5]:
+         bar(v0-.41,v0+.41,xx-side*.52,zz-.36,1.04,.95,slate)
+      if span>30:
+       for ang in [1.185,1.228]:
+        lathe(x+side*14.09*cos(ang),t,14.09*sin(ang),[(6,.165),(span-9,.165)],slate,False,10)
+      for py in [t+3.35,end-3.35]:
+       lathe(x,py,0,[(-.14,13.02),(0,13.33),(.19,13.37),(.34,13.06)],slate,False,64)
+      for p0 in [t+5,end-6]:
+       lathe(x,p0,0,[(-.6,13.6),(0,15),(1.8,15),(2.3,13.6)],slate)
+       lathe(x,p0,0,[(.2,15.08),(.65,15.08)],bronze)
+       for h0 in range(16):
+        ang=h0*tau/16;xx=x+15.1*cos(ang);zz=15.1*sin(ang)
+        bar(p0+.22,p0+1.26,xx,zz,.258,.263,steel)
+        bar(p0+.47,p0+.94,xx+.22*cos(ang),zz+.22*sin(ang),.17,.16,dark)
+      mid=(t+end)/2
+      for py in [t+1.6,end-1.6]:
+       lathe(x,py,0,[(-.64,10.8),(-.49,11.55),(.49,11.55),(.64,10.8)],rubber,False,48)
+      for h in [0,1]:
+       y0=mid-2+h*4;dz=h*1.04
+       tube([(side*47,y0,2),(side*47.8,y0,3),(side*47.8,y0,5.4+dz),(side*47.45,y0,6.4+dz),(side*45.6,y0,8.3+dz),(side*43,y0,11.3+dz),(side*40,y0,13.3+dz),(side*37,y0,14.5+dz),(side*34,y0,14.5+dz),(side*32,y0,13.45)],.249,steel if h else bronze)
+       lathe(side*47.8,y0,4, [(-.61,.41),(-.42,.64),(.42,.64),(.59,.41)],slate,True,12)
+       lathe(side*34,y0,14, [(-1,.87),(.1,1.11),(.55,1.11),(.88,.63)],steel,True,16)
+      for d0 in [mid-1.3,mid+1.3]:
+       lathe(x,d0,0,[(-.24,13.94),(0,14.18),(.32,14.18),(.4,13.94)],slate,False,48)
+      for k in [-1,1]:
+       for p0 in [t+6,end-7]:
+        bar(p0-1,p0+1,side*45,k*6,1.45,1.35,steel)
+        bar(p0-.47,p0+.47,side*46.46,k*6,.12,.55,bronze)
+       for u in ([0] if span>28 else []):
+        lathe(side*44,t,k*(7.6+u*.75),[(5,.26),(span-8,.26)],bronze if u else dark,False,10)
+       bar(t+4,end-4,side*45,k*6,.49,.54,slate)
+      for k in [-1,1]:
+       for v in [t+6,end-6]:
+        bar(v-1,v+1,side*45.8,k*6,1.08,1.04,slate)
+        for n0 in range(3):
+         bar(v-.76+n0*.55,v-.48+n0*.55,side*46.94,k*6,.15,.82,steel)
+       for n0 in range(2):
+        beam([(v,side*xx,k*(2.1+.86*n0),.23,.22) for v,xx in [(t+3,45),(t+7,46.3),(mid-2,46.3),(mid,47)]],bronze if n0 else steel)
+       bar(mid+2,end-4,side*46.1,k*2,.42,.57,slate)
+       bar(mid+2.5,end-5,side*46.55,k*2,.14,.16,scar)
+      bar(mid-3,mid+3,side*46,0,.74,3.2,dark)
+      bar(mid-2.6,mid+2.6,side*46.8,0,.3,2.8,steel)
+      for m in range(5):bar(mid-2.1+m,mid-1.62+m,side*47.13,0,.1,1.92,slate)
+      for v in [t+5.6,end-5.4]:
+       hub(side,47.25,v,0,1.55,slate,16)
+       hub(side,47.7,v,0,.88,steel,8)
+       for k in [-1,1]:
+        bar(v-.6,v+.6,side*46.9,k*2.85,.55,1.8,steel)
+        hub(side,47.5,v,k*3,.6,bronze,8)
+      for m in range(4):
+       hub(side,47.23,mid+(-1 if m%2 else 1)*2.21,(-1 if m<2 else 1)*2.32,.26,scar,6)
+      bar(t+5,end-5,side*32,14,3,.8,slate)
+      for k in range(3):bar(t+6+k*2,t+7+k*2,side*32,15,2,.3,steel)
+     else:
+      beam([(t,x,0,9,8),(t+4,x,0,13,12),(end-4,x,0,13,12),(end,x,0,9,8)],slate,.72)
+      # staggered ribbed freight doors with narrow seals and inset service sockets
+      pack=r.Random(i*918+j*251+side)
+      for sign in [-1,1]:
+       bar(t+2,end-2,side*43,sign*9.6,1.85,1.24,dark)
+       for el in [-1,1]:
+        bar(t+3,end-3,side*44.8,sign*9.6+el*1.16,.24,.11,steel)
+       for u in range(17):
+        v=t+3.45+u*(span-10)/17
+        bar(v,v+.31,side*44.9,sign*9.6,.22,1.16,steel if u%4 else bronze)
+        if (u+i+j)%7==0:bar(v+.32,v+.96,side*44.72,sign*9.6,.25,.14,port)
+      left=t+4.2
+      parts=max(3,int((end-t)/6));widths=[pack.uniform(.78,1.42) for _ in range(parts)]
+      for nn,wd in enumerate(widths):
+       right=left+(end-t-8.4)*wd/sum(widths)
+       for sig in [-1,1]:
+        z0=sig*3.96
+        bar(left,right-.12,side*45,z0,.35,3.74,pack.choice([ceramic,armor,slate,ceramic]))
+        bar(left+.18,right-.33,side*45.39,z0,.105,3.39,dark)
+        bar(left+.25,right-.4,side*45.52,z0,.12,3.26,steel if (nn+sig+j)%4==0 else ceramic)
+        bar(left+.5,left+1,side*45.71,z0-sig*2.51,.09,.14,ivory)
+        if (nn+j+sig)%3==1:
+         for step0 in range(5):
+          bar(left+.63,right-.81,side*45.71,z0+.3+step0*.38,.108,.12,slate)
+        for dy in [.52,right-left-.76]:
+         hub(side,45.69,left+dy,z0+sig*2.9,.122,rub,6)
+       left=right
+      for sign in [-1,1]:
+       for z1 in [.43,7.85]:
+        bar(t+3.5,end-3.5,side*45.81,sign*z1,.27,.19,slate)
+       bar(t+2.6,end-2.6,side*32,sign*12,8,.61,ceramic)
+      for u in [t+3.65,end-3.65,(t+end)/2]:
+       bar(u-.36,u+.36,side*45.46,0,.6,8.12,slate)
+       for v in [-7.8,-.2,7.8]:
+        hub(side,46.26,u,v,.49,steel,12)
+        hub(side,46.44,u,v,.226,dark,6)
+      for sign0 in [-1,1]:
+       end0=t+3.45 if sign0<0 else end-3.45
+       for up1 in [-1,1]:
+        # corner shoes over door junctions
+        beam([(end0-1.71,side*45.1,up1*7.5,.67,.53),(end0-.51,side*45.91,up1*7.5,.78,1.37),(end0+1.9,side*46.2,up1*7.5,.41,.62)],steel,.6)
+        hub(side,46.65,end0+.4,up1*7.55,.28,rub,8)
+      for p0 in [t+4.9,end-5.8]:
+       for sig in [-1,1]:
+        bar(p0,p0+.68,side*45.93,sig*4,.19,2.67,steel)
+        for dz in [-1.8,.72]:
+         bar(p0+.16,p0+.44,side*46.18,sig*4+dz,.06,.39,bronze)
+      if i==8 and j==0:
+       for top0 in [-1,1]:
+        beam([(t+3,side*44,top0*10,1.72,.2),(t+9,side*44,top0*10,1.9,1.05),(t+17,side*44,top0*10,1.9,1.05),(t+18,side*44,top0*10,1.66,.51)],slate,.67)
+        for m0 in range(6):
+         bar(t+10+m0,t+10.56+m0,side*45.97,top0*10,.17,.83,steel if m0%3 else bronze)
+       for q1 in range(3):
+        v=t+6+q1*1.33
+        bar(v,v+.66,side*45.78,5.78,.09,.74,ivory if q1<2 else red)
+       for sig in [-1,1]:
+        beam([(t+4,side*46.49,sig*7.5,.14,.16),((t+end)*.5,side*46.5,sig*.72,.14,.2),(end-4,side*46.49,sig*7.5,.18,.24)],steel)
+     # Service retrofits follow the individual ship and cargo station
+     if tank and (i+j)%2 and span>29:
+      for sign in [-1,1]:
+       depth=side*46.6
+       beam([(t+3,depth,sign*6,1,1),(t+7,depth,sign*6,1.2,3.2),(end-6,depth,sign*6,1.2,3.2),(end-2,depth,sign*6,1,1)],ceramic,.6)
+       for u0 in [t+7,end-7]:
+        bar(u0-.36,u0+.36,side*47.88,sign*6,.15,2.45,bronze)
+        hub(side,48.1,u0,sign*6,.45,scar,6)
+     if not tank and i in [9]:
+      for wz in [-1,1]:
+       bar(t+3,end-3,side*46.2,wz*6,.65,1.24,slate)
+       for m in range(5):
+        dy=(end-t-6)/5;p1=t+3+m*dy
+        bar(p1+.1,p1+dy-.1,side*47.3,wz*6,.25,.79,steel if m!=2 else bronze)
+      for v0 in [t+5,end-5]:
+       bar(v0-1,v0+1,side*47,0,.94,8.6,slate)
+       for wz in [-1,1]:hub(side,48,v0,wz*6.3,.81,steel)
+     t+=span
+    for z in [-1,1]:
+     beam([(-96,side*25,z*9,6,3),(-78,side*32,z*17,9,1.2),(-47,side*32,z*17,9,1.24),(-24,side*29,z*14,4,1)],steel)
+     beam([(26,side*29,z*14,4,1),(51,side*26,z*18,12,1.2),(66,side*21,z*17,12,1.4),(76,side*18,z*16,10,1.22),(95,side*10,z*9,5,.7)],armor)
+    for k in range(6):
+     t0=52+4*k
+     bar(t0,t0+3,side*(35-k),0,3.7,10,slate if k!=2 else bronze)
+     bar(t0+.23,t0+2.8,side*(38.74-k),0,.18,8.2,dark)
+     for m0 in range(9):
+      bar(t0+.37,t0+2.6,side*(38.94-k),-7+1.75*m0,.13,.38,steel if m0%3 else ceramic)
+    # Bridge facets, glazing, service trunks and split radiator vanes
+    beam([(17,side*6,12,5,1),(38,side*8,18,8,5),(61,side*7,19,7,5),(90,side*4,13,4,1)],slate,.68)
+    for k in [0,1]:
+     z=20+4*k
+     beam([(27+k*6,side*7,z-3,6,1),(39+k*4,side*8,z,9,1.5),(61-k*5,side*7,z,8,1.45),(78-8*k,side*4,z-4,4,1)],armor,.8)
+     for m in range(11-4*k):
+      v=40+4*k+m*1.84
+      bar(v,v+1.45,side*(16-.15*m),z-1.72,.25,.32,port if m%4 else shade)
+    for v in [35,61]:
+     for m in range(6):
+      bar(v+m,v+.72+m,side*10,22.7,4,.43,steel if m%2 else dark)
+    for m in range(7):
+     bar(42+2*m,43.65+2*m,side*8,25.7,5,.48,steel if m%3 else slate)
+    if i==17:
+     if side>0:
+      lathe(0,51,25,[(0,8),(2,8),(2.4,6),(3,7),(5,6.7),(8,4),(9,0)],ceramic,True,40)
+      ring(0,51,27.4,7.3,.45,.29,bronze,40)
+     bar(37,60,side*11,25.7,1.4,1.2,slate)
+    if i==9:
+     beam([(30,side*8,22,2,1),(45,side*8,27,4,3),(60,side*8,26,3,1)],slate)
+    for m in range({8:3,9:1,17:0,18:2}[i]):
+     zz=35.2-1.7*m if side>0 else 32+m*.7
+     py=46.5+4*m;cx=side*(4+1.26*m)
+     lathe(cx,py,0,[(25,.96),(26.35,.96),(26.5,.76),(26.7,.54),(28,.42),(zz-.46,.103),(zz,.098)],slate,True,12)
+     for v0 in [26.76,27.7,zz-.53]:
+      lathe(cx,py,0,[(v0,.5 if v0<28 else .149),(v0+.21,.48 if v0<28 else .142)],steel,True,12)
+     for d0 in [-1,1]:
+      beam([(py-1.86,cx+1.18*d0,26,.14,.21),(py,cx,28.4,.14,.2)],steel)
+     if m==0 and side>0:bar(py-.092,py+.092,cx,zz,.106,.115,ember)
+    # Stepped cowling shoulders, thermal breaks and recessed vents
+    for z0 in [-1,1]:
+     for row0 in [0,1]:
+      ww=side*(29-4.7*row0)
+      beam([(49,ww,z0*18.7,2,.26),(57,ww,z0*19.22,3,.51),(78,ww-side*7,z0*17.77,2.45,.65),(92,ww-side*12,z0*13.15,1,.24)],slate if row0 else steel)
+     for m0 in range(7):
+      v=60+2.17*m0
+      bar(v,v+1.46,side*(33-(v-60)*.34),z0*(19.43-(v-60)*.08),1.94,.28,ceramic if m0%3 else steel)
+     for m0 in range(5):
+      p0=-70+19*m0
+      for w0 in [18.46,21.5]:
+       lathe(side*w0,p0,z0*14.27,[(-6,.139),(13,.139)],rub,False,8)
+      for offset in [-4,3]:
+       bar(p0+offset,p0+offset+.48,side*18.63,z0*14.38,2.88,.36,slate)
+       bar(p0+offset+.09,p0+offset+.31,side*18.63,z0*14.79,2.43,.11,steel)
+    for u,v,cx,zz in [(-76,-49,32,19),(52,72,24,20)]:
+     for sign in [-1,1]:
+      bar(u,v,side*cx,zz*sign,7,.56,dark)
+      for m in range(12):
+       p0=u+m*(v-u)/12
+       bar(p0,p0+(v-u)/16,side*cx,(zz+.67)*sign,6.3,.38,slate)
+      for k in [-1,1]:
+       bar(u-1,v+1,side*(cx+7*k),sign*(zz+.5),.56,.7,steel)
+    for m in range(12):
+     ang=m*tau/12
+     bar(-100,-80,side*27+11*cos(ang),11*sin(ang),.46,.47,slate if m%3 else bronze)
+   if role=='Escort':
+    variant=(i-1)%4
+    if variant in (0,3):
+     beam([(y-28,side*30,2,4,4),(y+6,side*28,3,10,9),(-13,side*24,2,9,8),(42,side*16,2,4,3)],steel,.65)
+     engine(side*31,y-29,2,4.3)
+     for j in range(5):
+      t=-82+j*12
+      bar(t,t+10,side*(33-j),4,4,6,armor if j!=i%5 else bronze)
+    if variant==1:
+     beam([(-57,side*6,4,5,3),(-28,side*8,11,9,6),(-8,side*7,13,8,6),(20,side*5,8,6,5),(58,side*4,5,3,2)],slate,.57)
+     beam([(-44,side*8,10,3,1),(-24,side*8,16,7,1.35),(-8,side*7,18.55,6,1.17),(7,side*6,14.7,3,.48)],ceramic,.36)
+    if variant==2:
+     beam([(-11,side*19,3,9,7),(33,side*17,4,9,8),(95,side*9,1,4,4),(108,side*8,0,3,2)],armor,.55)
+     bar(-6,39,side*17,11,3,2,bronze)
+    if variant==3:
+     beam([(-57,side*15,11,6,3),(-32,side*13,29,4,5),(-17,side*12,29,4,4),(9,side*12,9,5,3)],slate)
+     bar(-36,-15,side*13,34,4,1.8,steel)
+    # Swept continuous hulls. Structure stays below the two long decks.
+    beam([(y-21,side*24,1,6,5),(y+16,side*23,0,10,8),(-30,side*21,0,11,8),(33,side*14,0,8,6),(75,side*7,0,2,2)],slate,.51)
+    engine(side*24,y-23,1,6.2)
+    beam([(-90,side*16,0,7,5),(-74,side*16,0,14,6),(-13,side*14,0,13,7),(32,side*10,0,7,5)],dark)
+    def fair(t,h,w):
+     f=max(0,t+26)/102
+     return (t,side*(24-17*f),0,w*(1-.52*f),h*(1-.53*f))
+    beam([fair(t,7.4,8.3) for t in [-82,-26,7,44,74]],ceramic,.61)
+    for start,end in [(-82,-54),(-53.6,-26),(-25.6,7),(7.5,44),(44.5,74)]:
+     beam([fair(t,7.87,8.75) for t in [start,start+.48,end-.48,end]],slate if start==-53.6 else armor,.55)
+     def seam(t):
+      _,x0,z0,ww,hh=fair(t,7.87,8.75)
+      return (t,x0+side*ww,.41,.175,hh*.22)
+     beam([seam(start+.61),seam(end-.6)],shade)
+     for j in range(3):
+      v=start+2+2.92*j;_,x0,z0,ww,hh=seam(v)
+      _,x1,_,_,_=seam(v+1.72)
+      beam([(v,x0+side*.21,z0,.081,.28),(v+1.72,x1+side*.21,z0,.081,.28)],port if (i+j)%4 else bronze)
+    h=[12,16,12,18][variant]
+    beam([(-61,side*12,6,7,2),(-36,side*13,h-1,7,3),(-16,side*12,h,8,3),(9,side*11,8,5,2)],ceramic,.56)
+    beam([(-51,side*14,9,2,1),(-36,side*17,h-1,4,1.6),(-16,side*17,h,4,1.6),(6,side*13,9,2,1)],dark,.44)
+    for j in range(8):
+     v=-35+j*2.29
+     bar(v,v+1.41,side*21.05,h-1+j*.118,.155,.32,port if j in (1,2,4,6) else bronze)
+    for j in range(3):
+     t0=-79+8.45*j
+     bar(t0,t0+8,side*17,7.76,9,.38,slate if j!=2 else steel)
+    bar(-75,-57,side*25,8.2,.71,.08,red)
+    # Docking deck service skins follow the outer shell; no scattered bars.
+    for lo,hi in [(-78,-56),(-52,-28),(-23,5),(9,42)]:
+     def onface(v,f,b,hh,rise):
+      _,xx,_,wid,ht=fair(v,7.87,8.75)
+      return (v,xx+side*wid*f,ht+rise,wid*b,hh)
+     beam([onface(v,.063,.424,.102,.09) for v in (lo,hi)],dark)
+     if lo in (-78,-23):
+      for m0 in range(9):
+       a0=lo+1.24+(hi-lo-2.1)*m0/9
+       beam([onface(v,.063,.389,.109,.249) for v in (a0,a0+(hi-lo)/14.8)],sill if m0!=6 else bronze)
+     else:
+      beam([onface(v,.063,.38,.169,.195) for v in (lo+.6,hi-.6)],cover)
+      for m0 in [-.208,.253]:
+       beam([onface(v,m0,.022,.055,.394) for v in (lo+1,hi-1)],slate)
+    for v in [-79,-71,-63]:
+     bar(v,v+5.63,side*14.1,8.26,2.84,.15,dark)
+     for q in (1,2.2,3.4,4.6):bar(v+q,v+q+.55,side*14.1,8.37,2.39,.145,steel)
+    if i in (1,10,12,3):
+     deck=14.6 if i in (1,3) else 12.4
+     beam([(-66,side*9,6,3,1),(-46,side*11,deck,6,2.5),(-25,side*10,deck+1,6,2.8),(-11,side*8,10,2,1)],slate,.45)
+     for j0 in range(7):
+      v=-45+j0*2.6;bar(v,v+1.31,side*11,deck+2.71+.05*(v+45),4.71,.29,sill if j0%3 else bronze)
+    if i in (2,11):
+     beam([(-80,side*9,6,4,1),(-62,side*11,9,7,2.1),(-47,side*12,11,5,1.7),(-23,side*11,12,1,.8)],slate,.57)
+     beam([(-67,side*9,9,2,.4),(-57,side*10,11.86,4,.32),(-44,side*11,12.78,3,.36)],steel,.67)
+     for q0 in range(3):
+      bar(-47+q0,-46.7+q0,side*8.6,12.92,1.23,.09,ivory if q0 else red)
+   if role=='Watch':
+    bar(-20,14,side*11,17,3,11,slate)
+    bar(-5,3,side*25,25,23,2,steel)
+   for j in range(10):bar(y+20+j*8,y+21+j*8,side*w*.79,4,.7,.55,ice)
+  if role=='Watch':
+   ring(0,0,26,46,6,3,armor);ring(0,0,29,46,1,1,bronze)
+   lathe(0,0,24,[(0,23),(6,22),(15,13),(16,0)],armor,True,48)
+   ring(0,0,33,19,1.3,1.2,slate)
+   for j in range(24):
+    t=j*tau/24
+    bar(46*sin(t)-2,46*sin(t)+2,46*cos(t),30,2,.9,slate if j%3 else port)
+   bar(-49,49,0,25,3,2,dark);bar(-16,16,0,27,12,6,armor)
+  if role in ['Escort','Strike']:
+   crown(0,15 if role=='Escort' else -9,10,.84 if role=='Escort' else .63)
+  for side in [-1,1]:
+   if role=='Supply':
+    # Painted identification along the upper cargo spine
+    beam([(v,side*36,16,w,h) for v,w,h in [(-83,2,1),(-76,5,3.3),(-49,5,3.3),(-38,1,1)]],slate,.56)
+    crest(side,41.045,-68 if side>0 else -62,16,4.13,i+1)
+    for t0,w0,m0 in [(-56,1,ivory),(-54,3.6,red),(-75,2,red)]:
+     bar(t0,t0+w0,side*41.03,16,.026,2.04,m0)
+    for t0 in [-75,-71,-57,-50]:
+     for z0 in [13.65,18.35]:hub(side,41.06,t0,z0,.24,steel,6)
+   else:
+    x0={'Escort':31,'Strike':23,'Watch':14}[role]
+    bar(-52,-26,side*(x0-1),2,3.1,4,slate)
+    bar(-51,-48,side*(x0+2.12),2,.045,3.1,red)
+    bar(-47,-30,side*(x0+2.1),2,.05,3.5,slate)
+    crest(side,x0+2.19,-42 if side>0 else -35,2,5.9,i+1)
+  return finish()
+ L=U(1070,1440) if not hero else 1200
+ W=U(104,178) if not hero else 125
+ H=U(44,82) if not hero else 63
+ cut=U(.35,.58)
+ # variable armour envelope
+ stations=[(-.036,.74,.72),(.026,.94,.96),(.16,1,1),(cut,.74,.7),(.74,.43,.52),(.92,.26,.39),(1,.035,.08)]
+ def dims(t):
+  for (a,w,h),(b,X,Z) in zip(stations,stations[1:]):
+   if t<=b+.0001:
+    u=(t-a)/(b-a);return (W*(w+(X-w)*u),H*(h+(Z-h)*u))
+ beam([(t*L,0,0,w*W*.85,h*H*.8) for t,w,h in stations],dark,.65)
+ for side in [-1,1]:
+  for up in [-1,1]:
+   def edge(t,ox=0,oz=0):
+    w,h=dims(t);return (L*t,side*(.685*w+ox),up*(h*.477+oz),w*.309,h*.31)
+   beam([edge(t) for t,w,h in stations],slate,.63)
+   for (a,_,_),(b,_,_) in zip(stations,stations[1:]):
+    count=max(1,int((b-a)*(27 if big else 11)))
+    for j in range(count):
+     pattern=[1.63,.58,.92,1.29,.68,1.71,.47,.85]
+     spans=[pattern[(m+int(a*10)+int(up<0)*3)%len(pattern)] for m in range(count)]
+     t=a+(b-a)*sum(spans[:j])/sum(spans);u=t+(b-a)*spans[j]*.978/sum(spans)
+     q=.68;stagger=.66
+     beam([edge(t),edge(t+.0006,q,.72),edge(u-.0006,q*.84,stagger),edge(u)],(lambda a:red if (.20<t<.245 or .628<t<.65) else ivory if .65<=t<.668 else sheath if a==armor and j%3 else a)(C([armor]*7+[slate,ceramic])),.64)
+  for k in range(6 if big else 2):
+   f=(k-2.5)*.035
+   beam([(t*L,side*w*W*.87,f*h*H,1.55,.72) for t,w,h in stations[:-1]],bronze if k==1 else dark)
+  for u0,v0 in [(.26,.32),(.4,.57),(.64,.725),(.79,.88)]:
+   beam([(v*L,side*dims(v)[0]*.91,0,.045*dims(v)[0],.112*dims(v)[1]) for v in [u0,v0]],slate)
+  # aft thrust banks
+  for j in range(3):
+   x=side*W*(.148+.252*j);z=(1-j)*H*.072;y=-68+3*j
+   beam([(y,x,z,W*.113,H*.218),(24,x,z,W*.123,H*.30),(140,x,z,W*.10,H*.28)],slate,.46)
+   bar(y-1,y,x,z,W*.103,H*.166,shade)
+   for sign in [-1,1]:
+    bar(y-13,y+17,x+sign*W*.108,z,W*.009,H*.156,bronze)
+    for k in range(4):
+     bar(y-2-2.4*k,y-1-2.4*k,x,z+sign*H*(.108+.017*k),W*.097,.59,steel)
+   for k in range(16):
+    bar(y-4,y-1,x+(k-7.5)*W*.012,z-H*.202,W*.004,.75,steel)
+   for k in [-1,1]:
+    bar(y-1.5,y-.98,x,z+k*H*.039,W*.096,H*.018,drive)
+    bar(y-8,y+84,x,z+k*H*.187,W*.112,H*.026,armor)
+   for k in [-1,1]:
+    bar(y-3,y-1,x+W*k*.072,z,.14,H*.14,dark)
+  for sign in [-1,1]:
+   beam([(-150,side*141,sign*29,22,.5),(-106,side*148,sign*34,31,1),(154,side*146,sign*34,28,1)],slate)
+  # Twin deck bays with open lateral galleries
+  for up in [-1,1]:
+   beam([(-158,side*141,up*22,32,6),(-104,side*148,up*25,42,9),(180,side*144,up*25,41,9),(315,side*108,up*19,28,7),(416,side*85,up*15,9,4)],armor,.67)
+   for v0,v1 in [(-116,-47),(-46,8),(9,76),(77,163)]:
+    bar(v0,v1,side*149,up*33,32,1.65,armor)
+    bar(v0,v1,side*184,up*23,2,5,slate)
+   for idx in [0,2,4,7,8,11]:bar(-127+idx*28,-110+idx*28,side*167,up*16,.47,.3,port)
+  bar(-147,220,side*110,0,8,22,dark)
+  bar(-143,210,side*150,0,34,1.3,slate)
+  for j in range(12):
+   y=-133+j*28
+   bar(y,y+3,side*173,0,3,18,steel)
+   bar(y,y+2,side*177,0,.6,12,bronze)
+   for k in [-1,1]:
+    bar(y+4,y+23,side*134,k*8,12,6,shade)
+    bar(y+5,y+22,side*146,k*11,.46,.6,port)
+  for j in range(2):
+   x=side*(125+j*33)
+   bar(-163,-135,x,0,15,21,dark)
+   if j==1:
+    # Close the service bulkhead between the hangar sill and drive cowling
+    for z1,z2 in [(-18,-12),(-11.8,-2),(-1.8,4.4),(4.6,16.4)]:
+     z0=(z1+z2)/2
+     bar(-161.2,-136.2,side*173.12,z0,.74,(z2-z1)*.5,slate)
+     bar(-159.85,-137.8,side*173.9,z0,.22,(z2-z1)*.41,ceramic if z0<0 else steel)
+     for t1 in [-158.9,-139.5]:
+      for offset in [-.33,.33]:hub(side,174.21,t1,z0+(z2-z1)*offset,.29,rub,8)
+    for t1 in [-161,-155.8,-137.25]:
+     beam([(t1,side*173.9,0,1.32,17),(t1+.83,side*174.31,0,1.49,18),(t1+1.47,side*173.65,0,1.07,17)],armor)
+     for z0 in [-13,-3,6,14]:bar(t1-.14,t1+1.65,side*175.29,z0,.65,.54,steel)
+    bar(-153,-139,side*174.4,9,.59,5.4,dark)
+    for m in range(9):
+     v=-152.3+m*1.42
+     beam([(v,side*175.1,9,.34,4.63),(v+.56,side*175.63,9,.45,4.31)],slate if m%3 else steel)
+    for k1 in range(3):
+     t1=-153.3+k1*1.68
+     tube([(side*174.0,t1,-14),(side*175.85,t1,-12),(side*176,t1,-6.7),(side*176,t1+1.72,-4),(side*176,t1+9,-4),(side*174,t1+10,-4)],.43 if k1==1 else .34,bronze if k1==1 else steel)
+    for u1 in [-12,-8]:
+     bar(-154.6,-148.8,side*176.33,u1,.63,.46,dark)
+     bar(-154.4,-149,side*176.94,u1,.12,.17,rub)
+    bar(-147,-139,side*174.76,-10,.61,3.67,dark)
+    bar(-146.7,-139.3,side*175.47,-10,.35,3.32,armor)
+    bar(-145.8,-144.3,side*175.93,-8.53,.15,.43,ivory)
+    for m in range(4):
+     v=-146.2+m*1.58
+     bar(v,v+.66,side*175.88,-11.8,.123,.42,slate)
+    bar(-152.5,-142,side*174.3,1,.47,.98,shade)
+    for v in [-152,-149,-146]:
+     bar(v,v+2.13,side*174.83,1,.18,.25,port if v==-152 else bronze)
+    bar(-157.4,-153,side*176,15,.65,.24,slate)
+   for k in [-1,1]:
+    engine(x,-173,k*12,10.9)
+  for j in range(11):
+   y=-137+28*j
+   if j in (0,3,7,10):beam([(y,side*175,-14,1,1),(y+24,side*175,14,1,1)],steel)
+   for z in [-14,14]:
+    bar(y+2,y+26,side*179,z,1.5,1,slate)
+    if (j,z) in [(0,14),(2,-14),(4,14),(8,-14),(10,14)]:bar(y+5,y+7,side*180,z,.8,.4,ember)
+   if j in (1,9):
+    x=side*(173 if j==1 else 163)
+    beam([(y+3,x,5,3,1.7),(y+11,x,5,4,2.3),(y+17,x,5,3,1.6),(y+23,x,5,1,.4)],armor,.72)
+    for sign in [-1,1]:
+     beam([(y+2,x+sign*7,4,1,.42),(y+7,x+sign*5,4,4,.68),(y+16,x+sign*2,5,1,.45)],steel)
+     engine(x+sign*2,y+3,5,1.18) if j!=1 else lathe(x+sign*2,y+3,5,[(-.35,0),(-.35,.82),(-.46,1.15),(.8,1.16)],slate)
+     bar(y+6,y+15,x+sign*3,2.4,.51,1.25,bronze)
+    beam([(y+11,x,7,1,.21),(y+14,x,7,1.75,1),(y+18,x,6.6,1,.12)],shade)
+    for sign in [-1,1]:
+     for m in range(5):
+      v=y+5+m*2
+      bar(v,v+1.85,x+sign*3.36,5,.65,.88,slate if m%3 else steel)
+      bar(v+.1,v+.6,x+sign*4,5,.15,.24,bronze)
+     bar(y+5,y+14,x+sign*2,2,.45,.38,dark)
+     bar(y+6,y+8,x+sign*5,5,.39,.19,port)
+    for m in range(3):bar(y+9+m,y+9.55+m,x,7.1,1.6,.2,slate)
+    if j==1:
+     # Servicing trolley and a pair of sagging umbilicals attached to the docked craft
+     for h in [0,1]:
+      t=y+12+h*3
+      beam([(t+u*1.43,side*(177.3+u*.78),5.4-2.18*sin(pi*u/7),.22,.22) for u in range(8)],bronze if h else dark)
+      hub(side,183.02,t+10,5.4,.46,steel)
+     bar(y+19,y+27,side*181.6,2.15,2.2,.5,slate)
+     bar(y+21,y+26,side*181.75,4.6,1.72,2.1,yellow)
+     bar(y+21.3,y+25.8,side*183.5,4.63,.25,1.57,steel)
+     for h in range(3):
+      t=y+20+h*2.9
+      bar(t,t+.45,side*183.75,2.77,.15,.33,yellow)
+     for h in range(4):bar(y+21.6+h,y+22.14+h,side*183.79,4.1,.1,.75,dark)
+     for t in [y+20,y+25.7]:
+      hub(side,183.8,t,2.05,.78,steel)
+     for h in range(2):
+      t=y+12+3*h
+      hub(side,177.1,t,5.4,.96,dark)
+      hub(side,177.43,t,5.4,.71,scar)
+      bar(t-.7,t+.7,side*177.16,4.11,.36,.24,yellow)
+     for h in range(2):
+      z0=1.4
+      bar(y+7,y+28,side*(178.8+3*h),z0,.56,.095,dark)
+      for u in range(17):
+       t=y+7.2+u*1.19
+       bar(t,t+.8+.28*sin(u),side*(178.8+3*h+.12*sin(u)),z0+.105,.25,.035,scar if u%5 else steel)
+     for n0 in range(2):
+      yy=y+20.2+n0*5
+      bar(yy,yy+.59,side*183.52,4.29,.37,1.52,slate)
+      for hh in [3.27,5.36]:hub(side,183.92,yy+.26,hh,.23,scar,6)
+     for h in range(11):
+      t=y+7+h*1.86
+      bar(t,t+1.68,side*184.53,.4,.19,.57,slate if h%2 else yellow)
+      bar(t+.11,t+.66,side*184.75,.71,.055,.081,scar if h%3 else dark)
+     bar(y+21.8,y+23.9,side*183.84,5.65,.12,.18,ember)
+     bar(y+22,y+23,side*181,8.4,.3,2.3,slate)
+     bar(y+21,y+24,side*181,10.6,1.2,.45,steel)
+     bar(y+21.2,y+23.8,side*180.46,10.13,.63,.16,ice)
+   # Recessed service walk, asymmetric transfer bays and small task lamps
+   rng1=r.Random(8776+j+side)
+   for level in [-1,1]:
+    if level<0 and j in [2,5,8] or level>0 and j in [1,3,8,9]:continue
+    kx=rng1.choice([159,162,167,170])
+    deck=6.7 if level==1 else -8.7
+    span1=rng1.choice([10,14,18,22])
+    y1=y+rng1.choice([5,7,9])
+    bar(y1,y1+span1,side*(kx-4),deck,5,.24,steel)
+    bar(y1,y1+span1,side*(kx-3.5),deck-.62,4,.42,dark)
+    for zz in [.94,1.92]:
+     bar(y1,y1+span1,side*(kx+1),deck+zz,.115,.088,bronze if zz<1 else steel)
+    for m in range(0,span1,3):
+     bar(y1+m,y1+m+.19,side*(kx+1),deck+1,.13,1,steel)
+    for m in range(rng1.choice([2,4,5])):
+     y2=y1+1+m*1.66
+     h1=rng1.uniform(.59,1.58)
+     bar(y2,y2+1.46,side*(kx-1.1),deck+h1,1.28,h1,ceramic if m%3 else bronze)
+     bar(y2+.19,y2+1.21,side*(kx+.21),deck+h1,.062,.24,ivory if m%2 else slate)
+    for m in range(2 if span1>15 else 1):
+     v=y1+span1-2-m*4
+     bar(v,v+.49,side*(kx-2),deck+2.33,.31,2.33,slate)
+     bar(v-.52,v+1,side*kx,deck+4.5,2.53,.21,steel)
+     bar(v-.26,v+.69,side*(kx+2.1),deck+4.23,.52,.15,ice if j in (0,4,6,7) else port)
+    if j in (0,4,6,7):
+     for h1 in range(7):
+      bar(y1+span1-3.1,y1+span1-.67,side*(kx+1.1),deck-h1*.76,.14,.11,steel)
+     for u in [-3.1,-.78]:
+      bar(y1+span1+u,y1+span1+u+.19,side*(kx+1.1),deck-2.35,.16,2.63,bronze)
+   # Gallery hatches, articulated loaders, overhead utility runs
+   if j in (3,6,8,10):
+    bottom={3:2,6:6,8:10,10:1}[j]
+    bar(y+5,y+30,side*170,(15+bottom)/2,1,(15-bottom)/2,dark)
+    for k in range(bottom,15,2):
+     bar(y+5,y+30,side*171.2,k+.83,.56,.79,slate if k!=bottom else steel)
+    bar(y+6,y+28,side*172,bottom,.38,.33,bronze)
+   if j in (2,4,5,9):
+    for k in [0,1]:
+     bar(y+6,y+28,side*(168+8*k),13,1.25,.74,steel)
+    p0=y+(12 if j==4 else 20)
+    bar(p0-2,p0+2,side*172,12,6,.8,slate)
+    ex=183 if j==4 else 171
+    beam([(p0-1,side*173,12,.86,1),(p0+4,side*ex,9,.9,1)],bronze)
+    beam([(p0-4,side*ex,6,.7,.65),(p0+4,side*ex,9,.86,.92)],steel)
+    lathe(side*ex,p0-4,6,[(-1,1.35),(1,1.35)],dark)
+    bar(p0-5,p0-3,side*ex,4,1.25,1.25,bronze)
+    bar(p0-5,p0-3,side*(ex+1.3),4,.1,.23,port)
+   if j in (0,4,6,7):
+    for k in range([2,1,3][j%3]):
+     t=y+7+k*6
+     bar(t,t+5,side*165,-7,6,4,slate)
+     bar(t+.3,t+4.7,side*171,-7,.3,3,steel)
+     for u in [.7,3.8]:bar(t+u,t+u+.37,side*165,-7,6.8,4.3,bronze)
+   for z in [-11,1.55]:
+    for X in [155,171]:
+     bar(y+1,y+25,side*X,z,.33,.26,scar)
+    for k in range(8):
+     bar(y+k*3,y+k*3+1,side*163,z,7,.18,dark)
+   for k in range([2,5,3,0][j%4]):
+    t=y+3+k*4
+    bar(t,t+.45,side*180,12,1.3,1,bronze)
+   for k in range(12):
+    z=U(19,25);t=y+U(2,23)
+    bar(t,t+U(.1,2.1),side*186.04,z,.085,U(.03,.11),C([scar,dark,bronze]))
+  for up in [-1,1]:
+   for j in range(42):
+    y=-152+7.75*j
+    x=min(190,173+(y+158)*.305)-max(0,y+104)*.019
+    z=up*(23+min(2,(y+158)*.041))
+    if j in ([1,2,13,19,20,29,32,39] if up>0 else [4,10,11,14,21,27,28,33,40]):
+     bar(y+.45,y+6.26,side*(x+1.67),z,.14,2.5,dark)
+     bar(y+.7,y+6.07,side*(x+1.84),z,.14,2.24,slate)
+     for k in range(7):
+      bar(y+.8+k*.69,y+1+k*.69,side*(x+2.01),z,.15,1.69,steel)
+    for k in range(13 if j in (4,8,10,22,34) else 4):
+     t=y+U(.2,6.6)
+     bar(t,t+U(.05,1),side*(x+1.565),z+up*C([-3.1,3.25])+U(-.4,.4),.032,U(.012,.083),C([bronze,dark,scar]))
+  for j in range(11):
+   y=-133+j*28
+   if j in (1,2,4,9):
+    # Metal rub at gate feet and guide rail edges
+    for cnt in range(2):
+     p1=y+5+cnt*20
+     bar(p1-.55,p1+.65,side*182,1.6,2.37,.33,dark)
+     bar(p1-.27,p1+.42,side*182,1.99,2.28,.13,scar)
+    for n0 in range(17):
+     p1=y+5+n0*1.21
+     if n0%5!=2:bar(p1,p1+.62+.34*sin(n0),side*184.39,-.69+.1*sin(n0),.09,.092,rub if n0%5 else dark)
+   if j in (0,1,3,4,6,7,9):
+    a0=y+(6 if j%3 else 16)
+    b0=a0+(8 if j%2 else 11)
+    bar(a0,b0,side*184.49,1.55,1.09,.16,slate)
+    for n0 in range(5):
+     v0=a0+(b0-a0)*n0/4
+     bar(v0-.088,v0+.087,side*185.41,2.43,.09,.88,steel)
+     bar(v0-.22,v0+.21,side*185.41,1.8,.2,.24,bronze)
+    for h0 in [2.32,3.31]:bar(a0,b0,side*185.41,h0,.08,.088,yellow if j==1 else sill)
+    for n0 in range(9):
+     v0=a0+(b0-a0)*n0/9
+     bar(v0,v0+.41,side*184.47,1.731,.81,.04,rub if n0%3 else steel)
+    for m0 in range(2):
+     beam([(a0+(b0-a0)*u/18,side*(184.98+.24*m0),1.48-(2.4+.37*m0)*sin(pi*u/18),.102,.102) for u in range(19)],dark if m0 else bronze)
+   if j in (1,4,5,8):
+    for v0 in [y+6,y+7.82]:
+     bar(v0,v0+.16,side*180.2,7.12,.155,5.3,sill)
+    for u0 in range(11):
+     bar(y+6,y+8,side*180.31,2.15+u0,.089,.087,bronze if u0%4 else steel)
+   # Segmented sliding thresholds, local clamping pads and rail scuffs
+   for sign in [-1,1]:
+    x=side*(177 if sign>0 else 176)
+    for u in [0,1]:
+     z=sign*(1.53+u*11.9)
+     bar(y+5,y+29,x,z,.38,.42,dark)
+     for m in [6,15,27]:
+      bar(y+m,y+m+1,x,z,.59,.58,steel)
+   for m in range(5):
+    t=y+4+5.55*m
+    bar(t,t+5.38,side*184.1,0,.24,1.15,steel if (m+j)%4 else slate)
+    bar(t+.2,t+5.1,side*184.38,.12,.08,.28,dark)
+    if m in [0,4]:bar(t+.4,t+1.5,side*184.5,.14,.08,.15,port if j in [1,2,4,9] else bronze)
+    for u in range(3):
+     bar(t+.12+u*.55,t+.43+u*.55,side*183,1.36,.91,.06,scar if u==2 else bronze)
+   bar(y+1,y+3,side*178,12,3,.88,slate)
+   if j in (0,3,5,8,10):
+    bar(y+.5,y+2.6,side*177,0,1.28,13,slate)
+    for d0 in [-1,1]:
+     beam([(y+1,side*177,d0*7,.7,.8),(y+8,side*177,d0*13,.72,.74)],armor)
+   if j in [1,4,9]:
+    rngwear=r.Random(606+j+side)
+    for m in range(46 if j==1 else 20):
+     p0=y+rngwear.uniform(5,25)
+     ht=rngwear.choice([-.78,.97,1.16])+rngwear.uniform(-.14,.14)
+     bar(p0,p0+rngwear.uniform(.19,2.53),side*184.36,ht,.06,rngwear.uniform(.028,.104),rngwear.choice([scar,steel,dark,dark]))
+    for h in [0,1]:
+     for m in range(11):
+      t=y+4+m*1.88
+      bar(t,t+1.4,side*(179.6+2*h+.075*sin(m)),1.38,.12,.027,scar if m%4 else dark)
+    for t in [y+2,y+26]:
+     bar(t,t+1.13,side*182,1.62,2,.29,bronze)
+     hub(side,184.1,t+.55,1.65,.34,steel,6)
+   if j in [1,4,9]:
+    for n0 in range(7):
+     p0=y+6+n0*3.44
+     bar(p0,p0+2.74,side*184.24,1.19,.4,.17,steel if n0%3 else dark)
+     bar(p0+.2,p0+1.9,side*184.61,1.34,.13,.05,scar)
+   for h0 in [-9,-5,4,9]:
+    bar(y-.24,y+3.2,side*176,h0,.78,.61,slate)
+    bar(y+.29,y+2.65,side*176.8,h0,.16,.37,steel)
+   for m in range(3):
+    x=side*(177.6+m*.48)
+    beam([(y+2+u*1.82,x,12.5-(1.1+(j%3)*.55)*sin(pi*u/14),.17,.19) for u in range(15)],bronze if m==1 else dark)
+   if j in (0,5,8):
+    top={0:-7.4,5:-2.2,8:-6.1}[j]
+    bar(y+4,y+27,side*172,(top-14)/2,2,(top+14)/2,dark)
+    for idx in range(int(top+14)):
+     bar(y+4.2,y+26.6,side*174,-13.5+idx,.44,.42,slate if idx%3 else steel)
+    bar(y+4,y+27,side*174.6,top,.52,.64,steel)
+    for t0 in [y+5,y+25]:bar(t0,t0+1.2,side*175,top,.36,.31,yellow)
+   if j in (2,4,6,9):
+    for d0 in [0,1]:
+     t=y+6+13*d0
+     bar(t,t+1,side*180,-6,1.32,5,slate)
+     bar(t+.2,t+.82,side*181.4,-6,.25,4,steel)
+    bar(y+6,y+20,side*181,-10,1.4,.6,steel)
+    for u in range(7):
+     t=y+6+2*u
+     bar(t,t+1.2,side*182.4,-10,.15,.39,bronze if u%2==0 else dark)
+    for u in range({2:0,4:2,6:3,9:1}[j]):
+     t=y+7+3.3*u
+     bar(t,t+3,side*180,-8,1.8,1.5,slate if u==1 else armor)
+     bar(t+.27,t+2.74,side*181.85,-8,.1,.84,dark)
+   if j in (1,2,4,9):
+    for m in range(22):
+     t=y+5+(m*7.233)%21
+     bar(t,t+.33+(m%7)*.28,side*(180+3*sin(m*2)),1.34,.046,.035,scar if m%2 else dark)
+   # Contact marks follow real sill edges, interrupted at each plate break.
+   wear_rng=r.Random(7101+side*471+j*37)
+   Rw=wear_rng.uniform
+   def chip(x,y,z,length,thickness,dy,a):
+    pts=[(0,0),(.17,-.65),(.45,-.44),(.72,-.83),(1,0),(.56,.42),(.28,1)]
+    ids=[]
+    for f,q in pts:
+     ids.append(len(V));V.append((side*x,y+f*length,z+f*dy+q*thickness))
+    F.append(tuple(ids[::side]));I.append(M.index(a))
+   if j in [1,2,4,9]:
+    # Chipped threshold paint follows the directions of traffic
+    for m0 in range(5):
+     p0=y+4+5.55*m0
+     if j!=1 and m0 in (1,2,3):
+      bar(p0,p0+5.38,side*184.54,-.16,.195,.79,bronze if j==9 else yellow)
+      for n0 in range(8):
+       yy=p0+Rw(.12,4.1)
+       chip(184.79,yy,Rw(-.82,.5),Rw(.28,1.26),Rw(.074,.32),Rw(-.32,.25),wear_rng.choice([slate,rub,dark]))
+     for n0 in range(3):
+      xx=177.7+1.69*n0
+      bar(p0,p0+5.22,side*xx,1.367,.68,.055,dark if m0 in (1,3) else slate)
+      for s0 in range(4):
+       yy=p0+Rw(.15,1.64)
+       bar(yy,yy+Rw(1.9,3.46),side*(xx+Rw(-.48,.48)),1.438,Rw(.044,.166),.013,wear_rng.choice([scar,steel,rub]))
+    for t0 in [y+.05,y+27.95]:
+     bar(t0,t0+2.85,side*177.73,6.8,.36,4.21,slate)
+     for n0 in range(12):
+      chip(178.16,t0+Rw(.04,1.52),Rw(3.08,10.3),Rw(.18,1.21),Rw(.074,.21),Rw(-.56,.43),wear_rng.choice([rub,scar,dark]))
+   if j in (1,2,4,9):
+    # Scuffed, camera-facing bevel of the rail interrupts the dark deck channel.
+    rr=r.Random(414+j)
+    ramp0=y+3.7; ramp1=y+27
+    def edge_strip(a,b,off,th,metal,depth=0):
+     ids=[]
+     for yy,dd in [(a,off),(b,off),(b,off+th),(a,off+th)]:
+      ids.append(len(V));V.append((side*(185.94-dd*.6+depth),yy,1.02+dd+depth*.6))
+     F.append(tuple(ids[::side]));I.append(M.index(metal))
+    bar(ramp0,ramp1,side*184.09,1.16,1.6,.85,slate)
+    for base in [ramp0,ramp0+11.81]:
+     edge_strip(base,base+11.52,0,1.15,slate)
+     heavy=(j==1 or (j==2 and base==ramp0) or (j==4 and base>ramp0))
+     # Pressure varies at the ends of a carriage run. Broken longitudinal islands.
+     for n0 in range(5 if heavy else 2):
+      length=rr.uniform(7.8,11.1) if heavy else rr.uniform(4.5,8.6)
+      start0=base+rr.uniform(.18,11.2-length)
+      centre=rr.uniform(.28,.85)
+      width0=rr.uniform(.047,.135)
+      depth0=.046+n0*.019
+      outline=[]
+      for ix0 in range(17):
+       u0=ix0/16
+       p0=start0+length*u0
+       mid0=centre+.072*sin(u0*6+n0)
+       w0=width0*rr.uniform(.42,1.19)*(.1+.9*sin(pi*u0)**.58)
+       for s0 in [-1,1]:
+        dd=mid0+s0*w0
+        outline.append(len(V));V.append((side*(185.94-dd*.6+depth0),p0,1.02+dd+depth0*.6))
+      for off in range(0,32,2):
+       F.append(tuple(outline[off+h0] for h0 in [0,2,3,1])[::side]);I.append(M.index([slate,rub,steel,sill,rub][n0]))
+     for tr in range(11 if heavy else 5):
+      a0=base+rr.uniform(.2,10.35)
+      edge_strip(a0,min(base+11.3,a0+rr.uniform(.13,2.82)),rr.uniform(.13,.98),rr.uniform(.027,.075),rr.choice([sill,steel,dark]),.144+.0008*tr)
+    if j==1 or j==4:
+     for delta in [0,.25]:
+      edge_strip(y+5.72,y+20.7,delta+.11,.083,steel if delta else rub,.169)
+     for s0 in range(7):
+      p1=y+rr.uniform(9,24)
+      chip(185.86,p1,1.18+rr.uniform(-.08,.08),rr.uniform(.4,1.5),rr.uniform(.044,.108),rr.uniform(-.11,.16),rub)
+    for yy in [y+4,y+26]:
+     bar(yy,yy+.67,side*185.36,1.42,.71,.87,slate)
+     hub(side,186.07,yy+.33,1.44,.31,steel,8)
+    # Fine brush lines cut across the broader rubbed patches
+    for n1 in range(5):
+     upper=rr.uniform(.086,.976)
+     left0=y+rr.uniform(3.8,9.1)
+     length0=rr.uniform(11.3,17.9)
+     for m1 in range(9):
+      if rr.random()<.14:continue
+      p11=left0+length0*m1/9
+      edge_strip(p11,p11+length0/9,upper+.013*sin(m1+n1),rr.uniform(.039,.107),sill if n1 in [0,2] else dark,.18+n1*.011)
+    # Twin guide paths. Service lanes extend out of occupied bays.
+    for m0 in (0,1):
+     p0=y+7.1+m0*13.2
+     bar(p0,p0+2.65,side*172,1.56,12.2,.143,slate)
+     for offset in [.49,1.42,2.1]:
+      bar(p0+offset,p0+offset+.21,side*173.6,1.755,10.1,.035,rub)
+     bar(p0-.3,p0+2.96,side*184.61,.12,.59,1.54,slate)
+     for dz in [-1.12,1.24]:
+      bar(p0-.12,p0+2.8,side*185.26,dz,.13,.21,rub)
+     for m1 in range(18):
+      chip(185.28,p0+Rw(.08,1.83),Rw(-1.16,1.22),Rw(.07,.62),Rw(.052,.118),Rw(-.83,.12),wear_rng.choice([scar,rub,steel,dark]))
+    for m0 in range(3):
+     start=y+8.75+m0*4.4
+     bar(start,start+4.3,side*184.52,-1.05,.28,.21,slate)
+     for h in [0,1]:
+      chip(184.85,start+.11,-1.08+.12*h,3.92-Rw(.12,.8),.079,Rw(-.09,.09),rub if h else scar)
+   if j in [1,2,4,5,9]:
+    for m0 in range(5):
+     base=y+4+m0*5.55
+     for z0 in [-.92,.86]:
+      chip(184.372,base+.18,z0,Rw(2.1,4.98),Rw(.1,.26),Rw(-.1,.1),dark)
+      for n0 in range(6):
+       chip(184.41,base+Rw(.22,3.32),z0+Rw(-.14,.17),Rw(.36,1.83),Rw(.026,.135),Rw(-.12,.11),wear_rng.choice([scar,rub,steel]))
+    for cc in [1,27]:
+     t0=y+cc
+     for zz in [-9,-5,4,9]:
+      for n0 in range(5):
+       chip(177.02,t0+Rw(-.32,.63),zz+Rw(-.29,.28),Rw(.14,.78),.068,Rw(-.29,.18),wear_rng.choice([rub,scar,dark]))
+   if j==1:
+    for n0 in range(32):
+     chip(183.79,y+17.5+Rw(.1,3.78),Rw(3.14,5.62),Rw(.12,.59),Rw(.026,.085),Rw(-.15,.15),wear_rng.choice([dark,rub,bronze]))
+    for m0 in [0,2,4,6,8,10]:
+     for n0 in range(6):
+      chip(184.78,y+3.1+m0*1.86+Rw(0,.94),Rw(.05,.85),Rw(.16,.68),.079,Rw(-.18,.18),wear_rng.choice([rub,steel,dark]))
+  # Return rail, deployed service gantry and dock umbilicals
+  for j in [2,5,8]:
+   y=-137+28*j
+   for t in [y+4,y+19]:
+    bar(t,t+2,side*165,-13,17,1.5,slate)
+    bar(t+.2,t+1.8,side*175,-11,10,1,bronze)
+    bar(t+.5,t+1.5,side*185,-10,4,.47,scar)
+   reach=193 if j==2 else 174
+   bar(y+3,y+21,side*reach,-10.4,2.4,.65,steel)
+   for k in range(6):
+    bar(y+4+k*2.65,y+5+k*2.65,side*(reach+2.4),-10.4,.22,.54,bronze if k%2 else dark)
+   if j==2:
+    for t in [y+6,y+16]:
+     bar(t,t+2,side*191,-7,1.3,3.8,bronze)
+     bar(t,t+2,side*186,-3.8,6,1.1,steel)
+     bar(t,t+.5,side*192,-2.4,.7,.4,ember)
+   for k in range(3):
+    xx=side*(178+k*1.4)
+    beam([(y+1+n*1.5,xx,-3-5*sin(pi*n/14),.24,.24) for n in range(15)],bronze if k==1 else dark)
+  # Service skin: follow tapered hardpoints across the bay mouth.
+  for up in [-1,1]:
+   for j in range(42):
+    y=-152+7.75*j
+    x=min(190,173+(y+158)*.305)-max(0,y+104)*.019
+    z=up*(23+min(2,(y+158)*.041))
+    bar(y,y+7.62,side*(x-.15),z,1.7,4.6,C([armor]*5+[steel,slate]))
+    bar(y+.13,y+7.27,side*(x+1.55),z+up*3.6,.12,.17,scar)
+    for k in range(3):
+     t=y+.42+k*3.21
+     if (j+int(up)+k)%5:bar(t,t+.19,side*(x+1.6),z-up*2.8,.16,.16,slate if j%4 else steel)
+    if j in ([8,9,11,16,22,26] if up<0 else [13,16,24,27,36]):
+     for q in [1,6]:
+      for n0 in range(9):
+       chip(x+1.62,y+q+Rw(-.53,.4),z-up*2.8+Rw(-.51,.49),Rw(.21,1),Rw(.035,.124),Rw(-.4,.3),wear_rng.choice([slate,rub,dark]))
+    if j in ([2,9,20,23,36] if up>0 else [4,6,13,24,29,39]):
+     for k in range(8):bar(y+.45+k*.83,y+.88+k*.83,side*(x+1.6),z,.26,1.88,dark)
+    if j in ((4,5,11,23,35) if up>0 else (8,12,15,18,38)):
+     bar(y+.52,y+7.13,side*(x+1.6),z,.13,.86,bronze)
+   for start,stop,kind in ([(-47,-23,0),(7,37,1),(49,61,2),(92,119,0)] if up>0 else [(-118,-98,1),(-74,-49,2),(-19,9,0),(35,64,1),(112,132,2)]):
+    xx=min(190,173+(start+158)*.305)-max(0,start+104)*.019
+    zz=up*25
+    bar(start,stop,side*(xx+2),zz,1.26,4.64,slate)
+    if kind==0:
+     for u0 in range(3):
+      bar(start+.6,stop-.5,side*(xx+3.24),zz+2.35*(u0-1),.36,.56,bronze if u0==1 else steel)
+     for py in [start+2,stop-3]:
+      bar(py,py+1.18,side*(xx+3.6),zz,.43,3.71,armor)
+    elif kind==1:
+     for u0 in range(2):
+      t0=start+(stop-start)*.5*u0
+      beam([(v,side*(xx+3.5),zz,.61,h) for v,h in [(t0+.19,2.7),(t0+1.55,4.1),(t0+(stop-start)*.5-.23,4.1)]],ceramic if not u0 else armor)
+      bar(t0+1.6,t0+4,side*(xx+4.2),zz+2,.14,.34,ivory)
+    else:
+     bar(start+.4,stop-.4,side*(xx+3.27),zz,.17,3.1,shade)
+     for k0 in range(4):bar(start+.8,stop-.8,side*(xx+3.6),zz-2.4+k0*1.54,.33,.44,steel)
+   for j in range(18):
+    y=-101+j*15
+    # raised edge caps with narrow polished return
+    bar(y,y+14.8,side*184.9,up*30.1,.94,.91,C([steel,slate,armor]))
+    bar(y+.12,y+14.73,side*185.87,up*30.3,.09,.09,scar)
+    for k in range(2):
+     t=y+1.3+k*11
+     bar(t,t+.46,side*185.94,up*29.9,.18,.25,dark)
+  # Paired box trusses keyed into the side channels.
+  for up in [-1,1]:
+   for a0,b0 in [(.029,.159),(.165,cut-.01),(cut+.008,.73),(.747,.915)]:
+    def track(t,depth,width,zoff,half):
+     w,h=dims(t)
+     return (t*L,side*(w+depth),up*(h*zoff),width,half)
+    phase=int(a0*100)+int(up>0)*3+int(side<0)*2
+    for level in [.145,.51]:
+     sections=max(3,int((b0-a0)*L/34))
+     for ix in range(sections):
+      u0=a0+(b0-a0)*ix/sections;u1=a0+(b0-a0)*(ix+1)/sections
+      alloy=[slate,steel,ceramic,slate,steel][(ix+int(level*10))%5]
+      beam([track(v,3.4,2.7,level,1.55) for v in [u0,u1]],alloy)
+      beam([track(v,6.2,.45,level,.41) for v in [u0+.0004,u1-.0004]],steel if ix%4 else scar)
+      beam([track(v,3.63,3.26,level,1.78) for v in [u0,u0+.0015]],slate)
+    n=max(4,int((b0-a0)*L/22))
+    for k in range(n):
+     def station(m):
+      return a0+(b0-a0)*(m+(.23*sin(m*1.71+phase) if 0<m<n else 0))/n
+     t=station(k);u=station(k+1)
+     high=.49 if k%2 else .17
+     if .486<t<.555 or .68<t<.718 or .348<t<.381 or .601<t<.659:continue
+     beam([track(t,3.2,1.7,high,1.22),track(u,3.2,1.7,.66-high,1.22)],bronze if k%5==0 else slate)
+     beam([track(t,3.9,2.45,high,2),track(t+.002,3.9,2.45,high,2)],steel)
+     if (k+phase)%7==3:beam([track(t,6.35,.57,.15,.46),track(t+.006,6.35,.57,.15,.46)],port)
+     if not (.325<t<.47 or .572<t<.679) and ((k+phase)%11 in [0,1,4,7,8,9] or k==0) and t<.8:
+      h=dims(t)[1]
+      beam([track(t,5.9,1.35,.329,h*.105),track(t+.002,6.7,1.65,.329,h*.18),track(u-.002,6.7,1.65,.329,h*.18),track(u,5.9,1.35,.329,h*.108)],armor if k%3 else steel,.4)
+      for z in [.237,.421]:
+       beam([track(t+.002,8.35,.16,z,.35),track(u-.002,8.35,.16,z,.35)],slate)
+     if .325<t<.46:continue
+     if (k+phase)%11==4:
+      for m in range(5):
+       s0=t+.002+m*(u-t-.004)/5
+       beam([track(s0,8.52,.56,.33,2.88),track(s0+(u-t)*.063,8.52,.56,.33,2.88)],dark)
+     elif (k+phase)%11==5:
+      for lev in [.25,.34,.39]:
+       beam([track(t,5,.63,lev,.6),track(u,5,.63,lev,.6)],bronze if lev==.34 else steel)
+    for a1,b1 in [(.268,.317),(.451,.577),(.665,.75)]:
+     l0=max(a1,a0);l1=min(b1,b0)
+     if l1-l0<.018:continue
+     h=dims(l0)[1]
+     beam([track(l0,6.2,3,.33,2),track(l0+.009,8.3,4,.33,.217*h),track(l1-.006,7,3.6,.33,.186*h),track(l1,6,2,.33,2)],slate,.58)
+     if l1-l0>.047:
+      for end0,end1 in [(l0+.009,l0+.33*(l1-l0)),(l0+.33*(l1-l0)+.001,l1-.006)]:
+       def flush(v):
+        a=(v-l0-.009)/(l1-l0-.015)
+        return track(v,12.32-1.68*a,.43,.33,dims(v)[1]*(.177-.03*a))
+       beam([flush(end0),flush(end1)],ceramic if up>0 else armor,.44)
+     else:
+      beam([track(l0+.009,12.36,.4,.34,1.5),track(l1-.006,10.7,.37,.34,.85)],steel)
+    for t in (a0,b0-.006):
+     beam([track(t,4,4,.34,8),track(t+.005,4,4,.34,8)],slate)
+  # A deep service recess with staggered shell breaks, followed by a long bow fairing
+  def flank(profile,m):
+   beam([(p*L,side*(dims(p)[0]+dx),dims(p)[1]*height,hw,dims(p)[1]*hh) for p,dx,height,hw,hh in profile],m,.52)
+  flank([(.32,5,-.08,3,.15),(.342,11,0,5,.53),(.395,12,0,5,.47),(.418,6,.15,4,.21)],slate)
+  flank([(.332,14,.12,2,.17),(.345,16,.06,2,.36),(.39,17,.06,2,.376),(.415,12,.17,1,.13)],shade)
+  for y0 in [.347,.353,.365,.383,.389]:
+   flank([(y0,18,.05,1,.34),(y0+.002,18.7,.05,1,.34)],steel if y0!=.365 else red)
+  for zz in [-.29,.42]:
+   flank([(.339,16,zz,.75,.029),(.395,18,zz,.81,.035)],steel)
+  for p,q in [(.354,.36),(.371,.38)]:
+   flank([(p,18,.248,.56,.018),(q,18.3,.248,.55,.018)],port)
+  flank([(.566,8,-.25,3,.17),(.61,13,.01,6,.47),(.67,11,.13,4,.32),(.722,6,.21,3,.12)],slate)
+  flank([(.574,12,-.21,2,.09),(.613,18.4,.074,2,.302),(.668,15.4,.14,2,.21),(.71,11,.22,1,.085)],armor)
+  flank([(.607,20.35,.024,.75,.042),(.661,17.44,.12,.6,.04),(.703,12.42,.213,.55,.022)],dark)
+  for v in [.618,.623,.628]:
+   flank([(v,20.6-(v-.618)*55,.22,.46,.078),(v+.002,20.5-(v-.618)*55,.22,.4,.077)],red)
+  for y in (-96,-51,52,161):
+   for z in (-25,25):
+    bar(y,y+8,side*186,z,3,5.7,dark)
+    beam([(y+q,side*189,z,w,h) for q,w,h in [(0,.3,3),(1,1.4,5),(7,1.4,5),(8,.3,3)]],steel)
+    for delta in (-3,3):
+     bar(y+2,y+6,side*190.35,z+delta,.22,.42,scar)
+    for k in range(18):
+     t=y+U(1.4,5.4)
+     bar(t,t+U(.12,1.2),side*190.42,z+U(-2.6,2.6),.044,.046,C([scar,bronze,slate]))
+  # Raised twin longitudinal rails and louvred cooling cassettes
+  for j in range(4):
+   y=-105+j*70
+   for x in (122,170):
+    bar(y,y+67,side*x,36,2.1,2.75,slate)
+    bar(y+2,y+65,side*x,38.8,.68,.25,steel)
+    for u0 in [[4,41],[8,58],[32],[2,54]][j]:
+     t=y+u0
+     beam([(t,side*x,36.8,2.12,1.57),(t+1,side*x,36.93,2.38,2.04),(t+5.01,side*x,36.89,2.32,2.04)],cover,.63)
+     bar(t+.7,t+3.48,side*x,38.948,1.83,.135,bronze)
+    for low,high in [[(7,28),(32,48)],[(3,43)],[(6,25),(30,35),(40,64)],[(10,54)]][j]:
+     bar(y+low,y+high,side*(x+2.132),36.79,.05,.64,dark)
+     for h0 in (36.4,37.19):
+      bar(y+low+1,y+high-.76,side*(x+2.197),h0,.065,.092,sill if j==0 else steel)
+     if j in (1,3):
+      for n0 in range(8):
+       bar(y+low+3+n0*1.78,y+low+4+n0*1.78,side*(x+2.237),36.79,.065,.221,bronze if n0==4 else armor)
+    edge_rng=r.Random(462+side+7*j+x)
+    for ip in range(12):
+     s0=y+edge_rng.choice([6,41,57])+edge_rng.uniform(-2,1.91)
+     h1=edge_rng.choice([34.74,39.09])+edge_rng.uniform(-.14,.14)
+     bar(s0,s0+edge_rng.uniform(.37,2.64),side*(x+2.14),h1,.042,edge_rng.uniform(.032,.098),edge_rng.choice([sill,scar,dark,slate]))
+   bar(y+3,y+58,side*146,36,18,1.25,shade)
+   if j in (0,2):
+    for n0 in range(2 if j==0 else 3):
+     t=y+4+n0*(52/(2 if j==0 else 3));l=52/(2 if j==0 else 3)
+     beam([(t,side*146,37,14,.6),(t+3,side*146,38,16,1.6),(t+l-.8,side*146,38,16,1.5)],armor if n0!=1 else slate,.6)
+     for m0 in [-1,1]:bar(t+4,t+l-1.2,side*(146+m0*11),39.6,.38,.23,dark)
+    continue
+   bar(y+4,y+57,side*146,37,17,2.6,slate)
+   bar(y+6,y+55,side*146,39.62,12,.076,dark)
+   if j==1:
+    for k0 in range(10):
+     t0=y+7+2.3*k0;bar(t0,t0+1.12,side*146,39.78,11.8,.145,sill)
+    bar(y+31,y+54,side*146,39.87,11.62,.28,cover)
+    for dx in [137,155]:bar(y+33,y+52,side*dx,40.18,.21,.11,bronze)
+   else:
+    for dx in [138,144,151]:
+     bar(y+6,y+54,side*dx,39.91,2.41,.36,armor if dx==144 else ceramic)
+     bar(y+8,y+52,side*dx,40.29,.28,.04,slate)
+ for up in [-1,1]:
+  beam([(t*L,0,up*h*H*.66,w*W*.47,h*H*.32) for t,w,h in stations],slate,.74)
+  if hero:
+   for side in [-1,1]:
+    for a0,b0 in [(.035,.155),(.164,cut-.005),(cut+.005,.727),(.748,.904)]:
+     def dorsal(t,k,offset,wid,hh):
+      w,h=dims(t);return (t*L,side*w*k,up*(h+offset),wid,hh)
+     beam([dorsal(t,.365,1,5,3) for t in [a0,b0]],dark)
+     for k in [.325,.401]:
+      beam([dorsal(t,k,4,1.15,1.26) for t in [a0,b0]],steel)
+   # Swept shoulder fairings and a recessed transverse thermal deck.
+   for side in [-1,1]:
+    def sweep(P,mat):
+     def knot(t,f,d,w,z):
+      W0,H0=dims(t)
+      return (t*L,side*W0*f,up*(H0*.782+d),W0*w,z)
+     beam([knot(*k) for k in P],mat,.62)
+    for start,stop,span0 in [(.256,.327,.158),(.458,.586,.213),(.687,.803,.149)]:
+     sweep([(start,.51,0,.07,2),(start+.016,.59,3,span0,6),(stop-.015,.669,4,span0*.77,5),(stop,.76,1,.038,1.5)],slate)
+     sweep([(start+.007,.54,4,.044,1),(start+.019,.59,8,span0*.84,2),(stop-.017,.669,8,span0*.68,2),(stop-.004,.746,3,.042,.6)],ceramic if start>.4 else armor)
+     sweep([(start+.018,.59,10,.012,.49),(stop-.017,.669,10,.01,.51)],steel)
+    sweep([(.383,.616,2,.145,3),(.437,.616,2,.145,3)],shade)
+    for n0 in range(11):
+     v0=.385+n0*.00462
+     sweep([(v0,.61,5,.137,.6),(v0+.0023,.61,7,.137,.64)],steel if n0!=7 else bronze)
+    for level in [.485,.735]:
+     sweep([(.378,level,5,.019,2.5),(.442,level,5,.019,2.5)],slate)
+   segments=[.034,.083,.14,.215,.289,.383,.434,.495,.568,.65,.74,.83,.91]
+   for j,(t,u) in enumerate(zip(segments,segments[1:])):
+    w,h=dims(t);u-=.001;X,Z=dims(u)
+    d=1.8+4*sin(j*pi/13)**2
+    if j in (3,4,5,7,8,10):
+     def axisCover(v,D,f):
+      t0=(v-t*L-2)/(u*L-t*L-2)
+      return (v,0,up*(h+d+(Z-h-.09*d)*t0+D),(w*.23+(X*.22-w*.23)*t0)*f,.079)
+     for lo,hi,m0,c0,f in [(4,3,dark,.04,.78),(4.7,3.6,slate,.161,.746),(6,4.8,cover,.254,.688)]:
+      beam([axisCover(v,c0,f) for v in [t*L+lo,u*L-hi]],m0)
+     if j in [3,5,8]:
+      for qr in range(12):
+       v=t*L+8+qr*1.16
+       beam([axisCover(y0,.366,.561) for y0 in (v,v+.69)],sill if qr!=4 else bronze)
+    for q in [-1,1]:
+     beam([(t*L,q*w*.26,up*h,w*.024,d*.5),(u*L,q*X*.26,up*Z,X*.024,d*.5)],bronze)
+    beam([(t*L,0,up*h,w*.24,1),(t*L+2,0,up*h,w*.23,d),(u*L,0,up*Z,X*.22,d*.91)],C([armor,slate,dark]))
+   # Broad service panels seated on the dorsal flat and chamfered shoulder.
+   def inlay(y0,y1,r0,r1,m,raise0,region=0):
+    for sg in (-1,1):
+     ps=[]
+     for y0x,u in [(y0,r0),(y1,r0),(y1,r1),(y0,r1)]:
+      w0,h0=dims(y0x/L)
+      d=.32*.74*h0
+      x0=.47*w0-d
+      if region==0:xx=x0*u;zz=.98*h0
+      else:xx=x0+d*u;zz=.98*h0-d*u
+      ps.append(len(V));V.append((sg*(xx+raise0*(.707 if region else 0)),y0x,up*(zz+raise0*(.707 if region else 1))))
+     F.append(tuple(ps[::-sg*up]));I.append(M.index(m))
+   for part0,(lo,hi) in enumerate([(-42.9,-24),(-23.6,-6.3),(-6,11),(11.35,30.9),(31.44,69),(69.34,112),(112.36,173),(173.5,191.7)]):
+    # Each station is linear on this interval so the inlay cannot cut into the skin.
+    if part0<4:
+     inlay(lo,hi,.042,.92,dark,.066)
+     inlay(lo+.21,hi-.21,.052,.909,[ceramic,slate,cover,slate][part0],.134)
+     inlay(lo+.31,hi-.3,.59,.61,dark,.174)
+     inlay(lo+1,lo+1.46,.095,.385,sill,.202)
+     if part0 in (0,2):
+      inlay(lo+2.1,hi-.83,.12,.536,shade,.17)
+      for a0 in range(9):
+       yy=lo+2.53+(hi-lo-3.45)*a0/9
+       inlay(yy,yy+.79,.134,.51,steel if a0%3 else armor,.264)
+    inlay(lo,hi,.131,.88,dark,.058,1)
+    inlay(lo+.21,hi-.24,.15,.861,[ceramic,slate,armor,slate,slate,cover,armor,slate][part0],.103,1)
+    inlay(lo+.74,hi-.59,.676,.709,dark,.129,1)
+    inlay(lo+1.3,lo+2.7,.31,.378,ivory if part0==2 else bronze,.154,1)
+    scuff=r.Random(881+part0+3*up)
+    for cnt in range(19 if part0 in [0,3,5] else 7):
+     start=scuff.choice([lo+.62,hi-3.7])+scuff.uniform(-.12,1.27)
+     h1=scuff.choice([.177,.834,.681])+scuff.uniform(-.024,.026)
+     inlay(start,start+scuff.uniform(.14,1.42),h1,h1+scuff.uniform(.003,.014),scuff.choice([sill,scar,slate,dark]),.144+.001*cnt,1)
+    if part0 in (0,5):
+     inlay(lo+3.5,hi-2,.23,.588,shade,.153,1)
+     slots0=7 if part0==0 else 16
+     for a0 in range(slots0):
+      yy=lo+4+(hi-lo-6)*a0/slots0
+      inlay(yy,yy+(hi-lo-6)/(slots0*1.8),.25,.55,steel if part0==0 else cover,.192,1)
+    if part0 in (2,3,6):
+     inlay(lo+4,hi-2,.243,.592,slate,.141,1)
+     inlay(lo+4.82,hi-2.7,.272,.532,cover if part0==2 else armor,.187,1)
+     inlay(lo+5.36,lo+7,.31,.38,bronze if part0!=6 else red,.225,1)
+  if i==-1:
+   beam([(.09*L,0,up*H*.8,17,6),(.21*L,0,up*H*1.12,19,H*.29),(.48*L,0,up*H,10,H*.195),(.72*L,0,up*H*.48,3,4)],armor)
+ if hero:
+  for side in [-1,1]:
+   # Registry and two oblique recognition stripes
+   beam([(v,side*x,24.85,w,h) for v,x,w,h in [(-130,181,4,4),(-119,186,5.7,6.65),(-66,186,5.7,6.65),(-54,185,4,5)]],slate,.47)
+   crest(side,191.76,-111 if side>0 else -99,24.85,8.04,1)
+   for y0,w0,paint in [(-89,1.6,ivory),(-85,8.5,red),(-75,2.1,red)]:
+    ids=[]
+    for v,h0 in [(0,-1),(w0,-1),(w0,1),(0,1)]:
+     ids.append(len(V));V.append((side*191.744,y0+v+h0*1.5,24.85+h0*4.91))
+    F.append(tuple(ids[::side]));I.append(M.index(paint))
+   for y0 in [-118,-94,-69]:
+    bar(y0,y0+.23,side*191.75,24.85,.055,5.47,dark)
+    for zz in [20.41,29.22]:hub(side,191.75,y0+1,zz,.32,steel,8)
+   for zz in [19.52,30.18]:
+    bar(-119,-66,side*191.79,zz,.09,.16,steel)
+   rng0=r.Random(566+side)
+   for m in range(90):
+    t0=rng0.choice([-117,-95,-93,-86,-76,-70])+rng0.uniform(-1.5,1.48)
+    zz=rng0.uniform(20.05,29.65)
+    if m%3==0:t0=rng0.uniform(-116,-70);zz=rng0.choice([20,29.6])+rng0.uniform(-.32,.34)
+    dz=rng0.uniform(-.31,.27)
+    thick=rng0.uniform(.018,.084)
+    beam([(t0,side*191.84,zz,.032,thick),(t0+rng0.uniform(.13,.93),side*191.84,zz+dz,.032,.014)],rng0.choice([steel,scar,slate,dark]))
+   for t0 in [-118,-96,-76,-71]:
+    for zz in [20.15,29.91]:
+     for m in range(7):
+      t1=t0+rng0.uniform(.2,2.87)
+      x1=191.83 if -119<t1<-66 else 187.73
+      bar(t1,t1+rng0.uniform(.11,.77),side*x1,zz+rng0.uniform(-.29,.34),.04,rng0.uniform(.03,.091),rng0.choice([dark,steel,scar]))
+   for j0 in [0]:
+    t0=100+120*j0
+    crown(side*(145 if j0==0 else 121),t0,36.5,.89)
+   for y0 in [441,902]:
+    w0,h0=dims(y0/L)
+    crown(side*(181 if y0<760 else 55),y0,(72.5 if y0<760 else 66),(1.08 if y0<760 else .57))
+  crown(0,185,66,1.78)
+  crown(0,604,75,.77)
+  for y in [63,126,188]:
+   w,h=dims(y/L)
+   bar(y,y+27,w+2,25,2.4,10,dark)
+   for k in range(10):
+    if y==126 and 2<=k<=7:continue
+    bar(y+1+2.5*k,y+3.3+2.5*k,w+4.2,25,.8,9,slate if k!=5 else bronze)
+   for z in [17,33]:
+    bar(y,y+27,w+5,z,.65,.54,steel)
+    for k in range(8):bar(y+2+3*k,y+2.6+3*k,w+5.62,z,.22,.31,scar)
+   if y==126:
+    for k in range(10):
+     bar(y+6,y+21,w+4,17+k*1.72,.47,.43,bronze if k!=7 else ice)
+    for k in [6,19]:
+     bar(y+k,y+k+1,w+5.1,25,.7,9,scar)
+    bar(y+6,y+20,w+5.5,31,.91,3,armor)
+    continue
+   bar(y+1,y+26,w+5,24,.49,1,dark)
+   for k in range(6):bar(y+2+4*k,y+4+4*k,w+5.5,24,.12,.27,port)
+ # Expand only the shoulders; leave the centreline and the service galleries at original scale.
+ for n0,(xx,yy,zz) in enumerate(V):
+  u=max(0,min(1,(abs(xx)-57)/64))
+  blend=max(0,min(1,(972-yy)/295))
+  V[n0]=(xx+copysign(44*u*u*(3-2*u)*blend,xx),yy-.193*max(0,yy-328),zz)
+ carrier()
+ return finish()
+S=5000
+fleet=obj('三体舰队 · Departure',None,(0,0,0));fleet.scale=(S,)*3
+roster=[('Mothership',0,0,0)]
+slots=[[347,-64,328],[885,-143,254],[426,844,271],[742,847,-689],[102,1581,-244],[287,1344,-393],[475,658,238],[207,-276,233],[320,-340,-256],[-347,-64,328],[-885,-143,254],[-426,844,271],[-742,847,-689],[-102,1581,-244],[-287,1344,-393],[-475,658,238],[-207,-276,233],[-320,-340,-256],[0,1030,404],[0,780,-570]]
+for role,xyz in zip((['Escort']*4+['Strike']*3+['Supply']*2)*2+['Watch']*2,slots):
+ roster.append((role,*xyz))
+for i,(role,x,y,z) in enumerate(roster):
+ o=obj(role,hull(i), (x,y,z));o.parent=fleet
+ for a0,b0,name,extras in zones.get(i,[]):
+  o.vertex_groups.new(name=name).add(list(range(a0,b0))+extras,1,'REPLACE')
+ if i:
+  hue={'Supply':(.29,.54,.85),'Watch':(.43,.68,.79),'Escort':(.29,.55,.93),'Strike':(.45,.73,.96)}[role]
+  o.data.materials[10]=mat('三体舰队 · 尾光 %02d'%(i+1),hue,0,[12,9,16,6,4,8,5,5,17,12,9,6,8,4,6,5,6,14,13,8,6][i])
+  if role in ('Escort','Strike'):
+   from mathutils import Matrix
+   sx,sy,sz=({1:(1.05,1.11,1.06),2:(.94,.92,.86),3:(1.24,1.03,1.27),4:(.82,1.19,.84),10:(.89,1.07,.94),11:(1,1,1.14),12:(.91,.83,.88),13:(1.16,1.12,1.27)}.get(i,[(1.15,.9,1),(.8,1.25,.83),(.94,.85,.82)][i%3]))
+   # Small bank and heading differences remain fixed in the shared moving reference frame.
+   bank,yaw,stretch={1:(-6,-1,1.08),2:(-3,1.6,1),3:(4,-2,1.03),4:(-2,-.7,1.1),5:(13,2,.83),6:(-9,1,.86),7:(-5,-1.8,1.09),10:(3,2,.84),11:(-7,-2,.91),12:(8,1,.84),13:(4,1.7,1.08),14:(-8,-2.2,1.11),15:(6,-2,1.18),16:(-10,3,1.03)}[i]
+   o.data.transform(Matrix.Rotation(radians(yaw),4,'Z') @ Matrix.Rotation(radians(bank),4,'Y') @ Matrix.Diagonal((sx*stretch,sy*stretch,sz*stretch,1)))
+   o.data.update()
+   # cooler ceramic finish for the outlying group
+   if role=='Strike':
+    for slot in (0,8,13):
+     coat=o.data.materials[slot].copy();coat.name='三体舰队 · 哑光覆层 %02d.%d'%(i+1,slot)
+     v=coat.node_tree.nodes['Principled BSDF'].inputs;ns=coat.node_tree.nodes
+     old=v['Roughness'].links[0].from_socket
+     add=ns.new('ShaderNodeMath');add.operation='ADD';add.inputs[1].default_value=.113 if i in (7,5,16) else .073
+     coat.node_tree.links.new(old,add.inputs[0]);coat.node_tree.links.new(add.outputs[0],v['Roughness'])
+     v['Metallic'].default_value*=.84;o.data.materials[slot]=coat
+   if i in [2,10,11,12,13,14,15,16]:
+    for slot in ([0,1,8,9,13] if i==2 else [0,8]):
+     finish=o.data.materials[slot].copy();finish.name='三体舰队 · 外列 '+str(i+1)+' '+str(slot)
+     ns=finish.node_tree.nodes;link=finish.node_tree.links.new
+     base=ns['Principled BSDF'].inputs['Base Color']
+     filt=ns.new('ShaderNodeMixRGB');filt.blend_type='MULTIPLY';filt.inputs[0].default_value=1;filt.inputs[2].default_value=(.38,.458,.554,1) if i==2 else (.47,.61,.78,1)
+     link(base.links[0].from_socket,filt.inputs[1]);link(filt.outputs[0],base)
+     o.data.materials[slot]=finish
+ if not i:
+  o['舰名']='三体舰队 · 01'
+l=b.data.lights.new('Service trolley worklight','AREA');l.shape='RECTANGLE';l.size=3*S;l.size_y=1.3*S;l.color=(.68,.82,1);l.energy=29400*S*S
+o=obj('Service trolley worklight',l,(180,-86.5,9.83));o.parent=fleet;o.rotation_euler=Vector((-4,-5,-6)).to_track_quat('-Z','Y').to_euler()
+for j in [1,2,4,5,9]:
+ y=-137+28*j
+ l=b.data.lights.new('Apron beam','SPOT');l.color=(.65,.82,1) if j%2 else (1,.64,.36);l.energy=[0,16800,38000,0,24000,15200,0,0,0,31000][j]*S*S;l.spot_size=1.64;l.spot_blend=.68;l.shadow_soft_size=2*S
+ low=j in (2,5)
+ m=obj('Apron beam',l,(188 if low else 183,y+7,-2 if low else 13));m.parent=fleet;m.rotation_euler=Vector((-5 if low else -10,6,-8)).to_track_quat('-Z','Y').to_euler()
+for j,lev in [(0,1),(1,-1),(4,1),(6,-1),(7,1)]:
+ l=b.data.lights.new('Gallery bounce','POINT');l.color=(.95,.72,.42) if lev>0 else (.54,.73,1);l.energy=2600*S*S;l.shadow_soft_size=1.33*S
+ obj('Gallery bounce',l,(168,-117+j*28,10 if lev>0 else -4)).parent=fleet
+for j in [0,1,2,4]:
+ l=b.data.lights.new('Bay flood','POINT');l.color=(1,.61,.32);l.energy=4200*S*S;l.shadow_soft_size=1.5*S
+ obj('Bay flood',l,(173,-99+56*j,11)).parent=fleet
+for x in [-155,155]:
+ l=b.data.lights.new('Exhaust spill','POINT');l.color=(.16,.54,1);l.energy=97000*S*S;l.shadow_soft_size=19*S
+ obj('Exhaust spill',l,(x,-194,7)).parent=fleet
+for x in [-49,49]:
+ l=b.data.lights.new("Ion reflection","POINT");l.color=(.2,.56,1);l.energy=80000*S*S;l.shadow_soft_size=10*S
+ obj("Ion reflection",l,(x,-68,0)).parent=fleet
+lamp=b.data.lights.new('Maintenance flood','POINT');lamp.color=(1,.49,.19);lamp.energy=6800*S*S;lamp.shadow_soft_size=1.1*S
+o=obj('Maintenance flood',lamp,(136,138,22));o.parent=fleet
+for dockLight in list(s.objects):
+ if dockLight.type=='LIGHT' and dockLight.parent==fleet and abs(dockLight.location.x)>120:dockLight.location.x+=copysign(44,dockLight.location.x)
+if not pre:
+ for sg in [-1,1]:
+  for j0,yy in enumerate([323,374,517,571,683,758]):
+   l=b.data.lights.new('Galerie','POINT');l.color=(1,.527,.253) if j0%2 else (.484,.721,1);l.energy=S*S*(2800 if j0!=2 else 4870);l.shadow_soft_size=S*1.75
+   ww=[258,268,268,268,228,207][j0];obj('Gallery · '+str(j0),l,(sg*(ww-17),yy,15 if j0%2 else 44)).parent=fleet
+cam=s.camera=obj('Dolly',b.data.cameras.new('Lens'),(0,0,0));cam.data.clip_end=6e7;cam.data.clip_start=150;cam.data.lens=33
+s.render.use_motion_blur=True;cam.data.dof.use_dof=True;cam.data.dof.aperture_fstop=2.8
+for f in range(1,1802,10):
+ t=(f-1)/1799
+ fleet.location.y=S*175*t*t;fleet.keyframe_insert('location',frame=f)
+ cam.location=Vector((389+2011*t+46*(1-t)**5,-242-816*t,54+1140*t+51*(1-t)**4))*S+fleet.location
+ aim=Vector((41*(1-t)**5,121+462*t-78*t,19+26*(1-t)**3))*S+fleet.location
+ cam.data.dof.focus_distance=(aim-cam.location).length;cam.data.dof.keyframe_insert("focus_distance",frame=f)
+ cam.rotation_euler=(aim-cam.location).to_track_quat('-Z','Y').to_euler()
+ for a in ['location','rotation_euler']:cam.keyframe_insert(a,frame=f)
+for a in b.data.actions:
+ for la in a.layers:
+  for st in la.strips:
+   for ch in st.channelbags:
+    for fc in ch.fcurves:
+     for k in fc.keyframe_points:k.interpolation='LINEAR'
+s.render.use_persistent_data=True
+s.view_settings.exposure=-.235
+import os
+s.render.filepath='//Trisolaris_frames/'
+s['作品']='三体舰队 · 启航'
+s['修订']=mode+' · 层叠航母'
+s['美术说明']='后掠折面护板、深灰缎面金属、轻度风化。舰背主造型可在母舰顶点组中单独选择。'
+s['镜头说明']='Dolly 为主镜头，Supply inspection 为补给舰独立检查机位。'
+for obj0 in s.objects:
+ if obj0.type=='MESH' and obj0.parent==fleet:
+  obj0['编队']='三体舰队'
+for fr,name in [(1,'机库 · 离泊'),(820,'编队 · 加速'),(1799,'舰群 · 远航')]:
+ s.timeline_markers.new(name,frame=fr)
+s.render.image_settings.file_format='PNG'
+if not pre:
+ s.render.resolution_x=1920;s.render.resolution_y=1080
+ s.frame_set(820)
+ for scr in b.data.screens:
+  for area in scr.areas:
+   if area.type=='VIEW_3D':
+    space=area.spaces.active;space.clip_end=1e8;space.clip_start=100;space.region_3d.view_perspective='CAMERA';space.overlay.show_overlays=False;space.shading.color_type='SINGLE';space.shading.single_color=(.52,.57,.65)
+ for label,position in [('Top',(0,645,4400)),('Starboard',(4400,645,0)),('Stern',(0,-3150,0))]:
+  aux=obj(label,b.data.cameras.new(label),position);aux.parent=fleet;aux.rotation_euler=(Vector((0,645,0))-Vector(position)).to_track_quat('-Z','Y').to_euler()
+  if label=='Top':aux.rotation_euler.z=pi/2
+  aux.data.type='ORTHO';aux.data.ortho_scale=19e6 if label=='Top' else 15e6;aux.data.clip_start=100;aux.data.clip_end=6e7
+ low=obj('Ventral',b.data.cameras.new('Keel optics'),(1050,-422,-540));low.parent=fleet
+ low.rotation_euler=(Vector((0,421,-10))-low.location).to_track_quat('-Z','Y').to_euler()
+ low.data.clip_start=100;low.data.clip_end=6e7;low.data.lens=31
+ cargo=obj('Supply inspection',b.data.cameras.new('Cargo optics'),(479,-440,305));cargo.parent=fleet
+ cargo.rotation_euler=(Vector((207,-276,233))-cargo.location).to_track_quat('-Z','Y').to_euler()
+ cargo.data.clip_start=100;cargo.data.clip_end=6e7;cargo.data.lens=39
+ optic=obj('Crown inspection',b.data.cameras.new('Crown optics'),(136,61,139));optic.parent=fleet
+ optic.rotation_euler=(Vector((0,191,83))-optic.location).to_track_quat('-Z','Y').to_euler()
+ optic.data.clip_start=100;optic.data.clip_end=6e7;optic.data.lens=40
+ deckcam=obj('Island inspection',b.data.cameras.new('Island details'),(318,110,275));deckcam.parent=fleet
+ deckcam.rotation_euler=(Vector((-36,494,131))-deckcam.location).to_track_quat('-Z','Y').to_euler()
+ deckcam.data.lens=59;deckcam.data.clip_start=100;deckcam.data.clip_end=6e7
+ s['镜头说明']+=' Island inspection 为舰岛检查机位。 Crown inspection 为舰背道具独立检查机位。'
+ b.ops.wm.save_as_mainfile(filepath=os.path.abspath('Keel-'+mode+'.blend'))
+
+shots=[(f,cam,'') for f in [1,90,170,301,465,650,820,1080,1400,1800]] if pre else [(1,cam,''),(820,cam,''),(820,optic,'Crown')]
+for f,camera,label in shots:
+ s.camera=camera;s.frame_set(f);s.render.filepath=os.path.abspath(mode+label+str(f)+'.png')
+ b.ops.render.render(write_still=True)
+s.camera=cam

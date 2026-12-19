@@ -1,0 +1,30 @@
+from pathlib import Path
+D=Path(__file__).parent
+def get(name):
+ p=D/(name+'.py')
+ q=D/'r4'/p.name
+ if not q.exists():q.write_bytes(p.read_bytes())
+ return q.read_text(encoding='utf8')
+def put(name,s):
+ compile(s,name,'exec')
+ (D/(name+'.py')).write_text(s,encoding='utf8')
+s=get('optics').replace('(.77,-1.21,.617),-8','(.289,-1.38,.592),-6')
+put('optics',s)
+s=get('shaders').replace("seed=g.get('ObjectInfo').outputs['Random']","seed=g.get('ObjectInfo').outputs['Color']\n seed=g.get('SeparateXYZ',seed).outputs[0]")
+s=s.replace('g.mul(u,-13)','g.mul(u,-17)').replace("g.mul(.214,g.math('EXPONENT',g.mul(u,-17)))","g.mul(.057,g.math('EXPONENT',g.mul(u,-17)))")
+s=s.replace('g.mul(7.31,u)','g.mul(g.add(6.3,g.mul(seed,4.78)),u)').replace('g.mul(.822,u','g.mul(1.38,u').replace('g.mul(f,.619','g.mul(f,.857').replace('g.mul(.687,f','g.mul(.847,f')
+s=s.replace("g.mul(u,1.33)","g.mul(u,1.98)").replace("g.mul(core,.997),g.mul(mist,.19)","g.mul(core,1.161),g.mul(mist,.153)").replace("g.mul(.378,seed)","g.mul(.471,seed)")
+s=s.replace(" strength=g.mul(",""" breakup=g.add(.855,g.mul(.23,g.math('SINE',g.add(g.mul(19.51,seed),g.mul(u,g.add(11.5,g.mul(seed,12.9)))))))
+ strength=g.mul(breakup,""")
+s=s.replace("(.056,.356,1)","(.036,.314,1)")
+put('shaders',s)
+s=get('effects')
+s=s.replace(" o.location=(x,y-.136*r,z)",""" o.color=(((num*37+int(k)*11)%101)/101.,.58,.94,1)
+ o.location=(x,y-.136*r,z)""")
+s=s.replace("r*r*6.22,r*.411","r*r*4.34,r*.42").replace("r*r*16.5","r*r*14.1")
+s=s.replace("r,l,r)","r,l,r)").replace(".481 if m.name.endswith('hot') else .734",".233 if m.name.endswith('hot') else .523")
+s=s.replace(" o.scale=(r,l,r)",""" o.scale=(r,l,r)
+ o.rotation_euler=(0,.93*int(k)+2.39*num,0)""")
+put('effects',s)
+s=get('render').replace("'反向',820","'反向',799")
+put('render',s)

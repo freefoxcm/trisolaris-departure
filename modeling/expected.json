@@ -1,0 +1,218 @@
+{
+  "01": {
+    "object": "Mothership",
+    "role": "母舰",
+    "name": "天权",
+    "meshes": 240,
+    "vertices": 2044867,
+    "faces": 1704985
+  },
+  "02": {
+    "object": "Escort",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 13,
+    "vertices": 94137,
+    "faces": 83327
+  },
+  "03": {
+    "object": "Escort.001",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 13,
+    "vertices": 82389,
+    "faces": 74021
+  },
+  "04": {
+    "object": "Escort.002",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 14,
+    "vertices": 77877,
+    "faces": 69655
+  },
+  "05": {
+    "object": "Escort.003",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 17,
+    "vertices": 96197,
+    "faces": 84965
+  },
+  "06": {
+    "object": "Scout",
+    "role": "侦察舰",
+    "name": "影楔",
+    "meshes": 16,
+    "vertices": 57656,
+    "faces": 50249
+  },
+  "07": {
+    "object": "Scout.001",
+    "role": "侦察舰",
+    "name": "",
+    "meshes": 15,
+    "vertices": 48700,
+    "faces": 41929
+  },
+  "08": {
+    "object": "Attack.08",
+    "role": "攻击舰",
+    "name": "烬脊",
+    "meshes": 26,
+    "vertices": 459636,
+    "faces": 369428
+  },
+  "09": {
+    "object": "Supply",
+    "role": "补给舰",
+    "name": "",
+    "meshes": 27,
+    "vertices": 361388,
+    "faces": 319864
+  },
+  "10": {
+    "object": "Supply.001",
+    "role": "补给舰",
+    "name": "息壤",
+    "meshes": 27,
+    "vertices": 424012,
+    "faces": 376242
+  },
+  "11": {
+    "object": "Escort.004",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 14,
+    "vertices": 85053,
+    "faces": 75909
+  },
+  "12": {
+    "object": "Escort.005",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 38,
+    "vertices": 92677,
+    "faces": 81229
+  },
+  "13": {
+    "object": "Escort.006",
+    "role": "护卫舰",
+    "name": "",
+    "meshes": 13,
+    "vertices": 81345,
+    "faces": 72519
+  },
+  "14": {
+    "object": "Escort.007",
+    "role": "护卫舰",
+    "name": "赤鳐",
+    "meshes": 38,
+    "vertices": 92625,
+    "faces": 81317
+  },
+  "15": {
+    "object": "Attack.15",
+    "role": "攻击舰",
+    "name": "开阳",
+    "meshes": 20,
+    "vertices": 533956,
+    "faces": 435116
+  },
+  "16": {
+    "object": "Attack.16",
+    "role": "攻击舰",
+    "name": "",
+    "meshes": 20,
+    "vertices": 527160,
+    "faces": 429900
+  },
+  "17": {
+    "object": "Attack.17",
+    "role": "攻击舰",
+    "name": "",
+    "meshes": 24,
+    "vertices": 464380,
+    "faces": 372474
+  },
+  "18": {
+    "object": "Supply.002",
+    "role": "补给舰",
+    "name": "",
+    "meshes": 27,
+    "vertices": 378250,
+    "faces": 335344
+  },
+  "19": {
+    "object": "Supply.003",
+    "role": "补给舰",
+    "name": "",
+    "meshes": 27,
+    "vertices": 416140,
+    "faces": 369274
+  },
+  "20": {
+    "object": "Watch",
+    "role": "行星轨道炮",
+    "name": "天枢",
+    "meshes": 13,
+    "vertices": 222100,
+    "faces": 200206
+  },
+  "21": {
+    "object": "Watch.001",
+    "role": "行星轨道炮",
+    "name": "",
+    "meshes": 12,
+    "vertices": 235568,
+    "faces": 211882
+  },
+  "22": {
+    "object": "Attack.22",
+    "role": "攻击舰",
+    "name": "星戟",
+    "meshes": 23,
+    "vertices": 426324,
+    "faces": 342430
+  },
+  "23": {
+    "object": "Attack.23",
+    "role": "攻击舰",
+    "name": "",
+    "meshes": 23,
+    "vertices": 426172,
+    "faces": 342166
+  },
+  "24": {
+    "object": "Vigil.24",
+    "role": "战列舰",
+    "name": "天璇",
+    "meshes": 84,
+    "vertices": 415422,
+    "faces": 305034
+  },
+  "25": {
+    "object": "Relay.25",
+    "role": "通讯舰",
+    "name": "",
+    "meshes": 37,
+    "vertices": 309214,
+    "faces": 247701
+  },
+  "26": {
+    "object": "Vigil.26",
+    "role": "战列舰",
+    "name": "",
+    "meshes": 84,
+    "vertices": 406768,
+    "faces": 299164
+  },
+  "27": {
+    "object": "Relay.27",
+    "role": "通讯舰",
+    "name": "白鹭",
+    "meshes": 51,
+    "vertices": 334474,
+    "faces": 269981
+  }
+}

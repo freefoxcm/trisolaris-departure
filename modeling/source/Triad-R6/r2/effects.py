@@ -1,0 +1,115 @@
+from shaders import *
+from finish import detail
+def mesh(label,verts,faces,mat,parent,col,role):
+ me=b.data.meshes.new(label);me.from_pydata(verts,[],faces);me.materials.append(mat);me.update()
+ o=b.data.objects.new(label,me);col.objects.link(o);o.parent=parent;o['FX']=role
+ return o
+def plume(root,col,k,i,t,num,port,mat,scale):
+ x,y,z,r,l=port
+ # Smooth closed envelope. The field fades to zero at the downstream end.
+ verts=[];faces=[];n=48
+ for j in range(25):
+  u=j/24;w=.777+.34*u
+  for h in range(n):
+   a=tau*h/n;rad=w*(1+.036*sin(5*a+j*.513+num)+.018*cos(9*a+j*.77))
+   verts.append((rad*cos(a),-u,rad*sin(a)))
+   if j:
+    v=(j-1)*n+h;q=(j-1)*n+(h+1)%n;faces.append((v,q,q+n,v+n))
+ faces.extend([tuple(reversed(range(n))),tuple(range(24*n,25*n))])
+ name=k+' · 尾焰 '+str(num+1).zfill(2)
+ o=mesh(name,verts,faces,mat,root,col,'plume')
+ o.location=(x,y-.177*r,z);o.display_type='WIRE';o.show_in_front=False;o.visible_shadow=False
+ o.scale=(r,l,r)
+ fc=o.driver_add('scale',1);fc.driver.expression=f'{l}*(1+.036*sin((frame-1)*0.20943951+{num+int(k)})+.017*sin((frame-1)*0.41887902+{num*2.1}))'
+ o['长度基准']=l
+ if hasattr(o,'cycles') and hasattr(o.cycles,'volume_step_size'):o.cycles.volume_step_size=.34*scale
+ light(name+' · 环口反照',col,root,(x,y-.91*r,z),(.071,.409,1),r*r*7.81,r*.551,scale,num*.37,'jet')
+def light(name,col,root,pos,color,power,radius,scale,ph,role):
+ d=b.data.lights.new(name,'POINT');o=b.data.objects.new(name,d);col.objects.link(o);o.parent=root;o.location=pos;o['FX']=role
+ d.color=color;d.shadow_soft_size=radius*scale;d.energy=power*scale*scale
+ n=d.driver_add('energy');amp=power*scale**2
+ if role=='jet':n.driver.expression=f'{amp}*(1+.09*sin((frame-1)*.20943951+{ph}))'
+ else:n.driver.expression=f'{amp}*(.12+.88*(.5+.5*cos((frame-1)*.052359878-{ph*tau}))**5)'
+ return o
+class Pins:
+ def __init__(self):self.v=[];self.f=[];self.a=[]
+ def wire(self,rows,w,h,axis,ph,gain,n=10):
+  a=len(self.v);pts=[V(p) for p,u in rows]
+  for j,(p,u) in enumerate(rows):
+   w0=V(axis);t=(pts[min(len(pts)-1,j+1)]-pts[max(0,j-1)]).normalized()
+   v=t.cross(w0).normalized();w0=v.cross(t).normalized()
+   for l in range(n):
+    q=tau*l/n;self.v.append(V(p)+w0*(cos(q)*w)+v*(sin(q)*h));self.a.append((u,ph,gain))
+    if j:
+     b0=a+(j-1)*n+l;c=a+(j-1)*n+(l+1)%n
+     self.f.append((b0,c,c+n,b0+n))
+  self.f.extend([tuple(reversed(range(a,a+n))),tuple(range(len(self.v)-n,len(self.v)))])
+ def arc(self,x,y,z,r,lo,hi,phase,brightness,wide):
+  v=[]
+  for j in range(11):
+   th=lo+(hi-lo)*j/10
+   v.append(((x+r*cos(th),y,z+r*sin(th)),th/tau))
+  self.wire(v,wide,wide*1.25,Y,phase,brightness)
+ def create(self,name,mat,parent,col,role):
+  if not self.v:return
+  o=mesh(name,self.v,self.f,mat,parent,col,role);me=o.data
+  me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),dtype=bool))
+  attr=me.attributes.new('R6_Path','FLOAT_VECTOR','POINT');attr.data.foreach_set('vector',np.asarray(self.a,dtype=np.float32).ravel())
+  return o
+def flows(root,col,k,i,t,mat,scale):
+ g=Pins();ph=t*.191
+ def lamp(p,f,power):
+  color=[(1,.201,.027),(1,.117,.014),(.038,.478,1)][i]
+  light(k+' · 槽壁回光',col,root,p,color,power,.58,scale,f+ph+.526,'sweep')
+ for d in (-1,1):
+  p0=ph+.028*d
+  if i==0:
+   def m(y):return (d*(9.2-.041*(y-62)),y,6.728-.081*(y-62))
+   for left,right in [(45,62.3),(63,79),(79.6,93.4),(94.08,104)]:
+    for j in range(3):
+     ys=[left+((right-left)/3)*(j+.041+.918*l/6) for l in range(7)]
+     g.wire([(m(y),.759*(y-45)/59) for y in ys],.262,.159,X,p0,1.15)
+    x,y,z=m((left+right)*.5);lamp((x,y,z+.58),.759*(y-45)/59-.16,7.9)
+  elif i==1:
+   for a in (-1,1):
+    for h in (-1,1):
+     x=d*43+5.57*a;z=-1+5.17*h
+     dist=7.82+(1.29 if a*d<0 else 0)+.71*h+.83*t
+     y=88+dist
+     phase=ph+.109*a*d+.079*h+.032*d
+     for j in range(8):
+      g.arc(x,y+.018,z,2.476,tau*(j+.081)/8,tau*(j+.912)/8,phase,.356,.079)
+      g.arc(x,y-1.831,z,1.288,tau*(j+.064)/8,tau*(j+.91)/8,phase+.038,.377,.081)
+     lamp((x,y-.816,z),.48+.109*a*d+.079*h,7.21)
+   for side in (-1,1):
+    def mark(y):return (42*d+side*8.47,y,15.67+(y-52)*.023)
+    for j in range(9):
+     ys=[49.2+(j+.061+.878*l/4)*2.691 for l in range(5)]
+     g.wire([(mark(y),.62*(y-49)/25) for y in ys],.178,.141,X,p0-.08,.697)
+  else:
+   path=[(14,80,-6.44),(32,81,-12.33),(53,83,-18.11),(60+5*t,84,-21.06)]
+   for sign in (-1,1):
+    for j,n in enumerate([3,4,2]):
+     a,c=V(path[j]),V(path[j+1])
+     for m in range(n):
+      ps=[]
+      for f in range(6):
+       y,x,z=a.lerp(c,(m+.115+.789*f/5)/n)
+       ps.append(((d*(x+sign*1.94),y,z+.959),.783*(y-14)/(46+5*t)))
+      g.wire(ps,.207,.109,X,p0+.043*sign,.85)
+   for y,x,z in path[:-1]:lamp((d*x,y,z+1.67),.783*(y-14)/(46+5*t)-.15,11)
+ g.create(k+' · 武器流光',mat,root,col,'sweep')
+def apply_all(s,fleet):
+ scale=5000 if fleet else 1
+ plasma=[jet(i,scale) for i in range(3)];bands=[ribbon(i) for i in range(3)]
+ s.frame_start=1;s.frame_end=1800;s.render.fps=60
+ for i,pair in enumerate(IDS):
+  for t,k in enumerate(pair):
+   o=s.objects['Attack.'+k] if fleet else next(ob for ob in s.objects if ob.type=='EMPTY' and ob.get('舰号')==k)
+   col=b.data.collections.new(k+'   /   动态光效');o.users_collection[0].children.link(col)
+   detail(o,o.users_collection[0],k,i,t,fleet,Pins)
+   for j,pt in enumerate(ports(i,t)):plume(o,col,k,i,t,j,pt,plasma[i],scale)
+   flows(o,col,k,i,t,bands[i],scale)
+   if not fleet:fit(s,o,k,i,t)
+ s['特效']='R6 · 随舰尾焰和武器流光。材质时间由场景帧号驱动。'
+ s.frame_set(820);b.context.view_layer.update()

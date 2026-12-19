@@ -1,0 +1,68 @@
+import bpy as b,bmesh,json,math,numpy as np
+from mathutils import Vector,Matrix
+from mathutils.bvhtree import BVHTree
+from math import radians,cos,pi,tau
+s=b.context.scene
+def clusters(o):
+ bm=bmesh.new();bm.from_mesh(o.data)
+ for v in bm.verts:v.tag=False
+ groups=[];bad=sum(not e.is_manifold for e in bm.edges);invalid=sum(f.calc_area()<1e-8 for f in bm.faces)
+ for v in bm.verts:
+  if v.tag:continue
+  st=[v];vv=[]
+  while st:
+   v=st.pop()
+   if v.tag:continue
+   vv.append(v);v.tag=True;st.extend(e.other_vert(v) for e in v.link_edges)
+  ids={x:i for i,x in enumerate(vv)}
+  faces={f for x in vv for f in x.link_faces}
+  tree=BVHTree.FromPolygons([x.co for x in vv],[[ids[v] for v in f.verts] for f in faces],epsilon=.0001)
+  groups.append((tree,sum((x.co for x in vv),Vector())/len(vv),len(vv)))
+ left=set(range(len(groups)));chunks=[]
+ while left:
+  stack=[left.pop()];part=[]
+  while stack:
+   i=stack.pop();part.append(i)
+   more=[j for j in left if groups[i][0].overlap(groups[j][0])]
+   left.difference_update(more);stack.extend(more)
+  chunks.append(part)
+ bm.free()
+ return [bad,invalid,len(groups),sorted([len(c) for c in chunks],reverse=True),[[round(x,2) for x in groups[c[0]][1]] for c in chunks if len(c)<7][:12]]
+def radii(o):
+ mesh=o.data;mesh.calc_loop_triangles()
+ p=np.array([list(v.co) for v in mesh.vertices])[:,[0,2]]
+ tri=p[np.array([t.vertices[:] for t in mesh.loop_triangles])]
+ c=tri.mean(axis=1)
+ return float(np.min((tri*c[:,None,:]).sum(-1)/np.linalg.norm(c,axis=1)[:,None])),float(np.linalg.norm(p,axis=1).max())
+report={}
+for n in (20,21):
+ main=b.data.objects['Radar.%d'%n];hub=main.parent;inner=b.data.objects['Array.%d'%n]
+ assert inner.parent==hub and (main.location-inner.location).length<1e-6
+ m0,m1=radii(main);i0,i1=radii(inner)
+ p=(np.array([list(v.co) for v in hub.data.vertices])-np.array(main.location))@np.array(Matrix.Rotation(radians(14),3,'X'))
+ body=float(np.linalg.norm(p[:,[0,2]],axis=1).max())
+ gap=[round(q*5,3) for q in (body,i0,i1,m0,i0-body,m0-i1)]
+ report[n]={'radii_gaps_km':gap,'hull':clusters(hub),'sectors':clusters(inner)}
+ print(n,report[n],flush=True)
+ assert min(gap[-2:])>0
+seq={20:[],21:[]}
+for frame in range(1,1801):
+ s.frame_set(frame)
+ for n in (20,21):
+  main=b.data.objects['Radar.%d'%n];inner=b.data.objects['Array.%d'%n];hub=main.parent
+  for ob in (main,inner):
+   axis=ob.rotation_euler.to_matrix()@Vector((0,1,0))
+   assert (axis-Vector((0,cos(radians(14)),math.sin(radians(14))))).length<1.e-5
+  spin=main.rotation_euler.y
+  phase=next(v for v in main.data.materials[-3].node_tree.nodes if v.type=='VALUE').outputs[0].default_value
+  lights=[next(x for x in m.node_tree.nodes if x.type=='EMISSION').inputs[1].default_value for m in list(hub.data.materials)[-4:]]
+  expect=[.36+7.6*((1+cos(3*spin+tau*(phase+.75*k-.48)))*.5)**8 for k in range(4)]
+  seq[n].append([spin,inner.rotation_euler.y,phase,*lights,max(abs(x-y) for x,y in zip(lights,expect))])
+for n in seq:
+ arr=np.array(seq[n]);delta=np.diff(arr[:,:2],axis=0)
+ report[n]['angles_radians_per_frame']=delta.mean(axis=0).tolist()
+ report[n]['response']=[arr[:,3:7].min(axis=0).tolist(),arr[:,3:7].max(axis=0).tolist(),float(arr[:,-1].max())]
+ print(n,report[n]['response'],flush=True)
+ assert (delta[:,0]>0).all() and (delta[:,1]<0).all() and np.max(abs(delta-delta.mean(axis=0)))<1e-5
+ assert arr[:,-1].max()<.001
+print('ARRAY_QA',json.dumps(report))

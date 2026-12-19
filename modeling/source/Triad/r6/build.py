@@ -1,0 +1,69 @@
+from pathlib import Path
+import sys
+D=Path(__file__).resolve().parent
+sys.path.insert(0,str(D))
+from surface import *
+from yard import Vessel
+rev=int(sys.argv[sys.argv.index('--')+1]);release='release' in sys.argv
+R=D/f'r{rev}';R.mkdir(exist_ok=True)
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene;s.name='三体舰队 · 三型攻击舰'
+s.unit_settings.system='METRIC';s.unit_settings.scale_length=1
+gpu(s)
+s.cycles.samples=28;s.cycles.use_denoising=True;s.cycles.max_bounces=5
+s.render.resolution_x=1920;s.render.resolution_y=1080;s.render.resolution_percentage=100
+s.render.fps=24;s.render.use_motion_blur=True;s.render.motion_blur_shutter=.38
+s.render.image_settings.file_format='PNG'
+s.render.image_settings.color_mode='RGB'
+s.render.image_settings.color_depth='8'
+s.render.film_transparent=False
+s.view_settings.look='AgX - Medium High Contrast'
+rig(s)
+mats=palette()
+fleet=[]
+names=['烬脊','双港','垂翼']
+ids=[['08','17'],['15','16'],['22','23']]
+def camera(label,points,center,i,u):
+ p,rot,lens,cx,cy=fit(i,u,points)
+ data=b.data.cameras.new(label);cam=b.data.objects.new(label,data);s.collection.objects.link(cam)
+ apply(cam,(p+center,rot,lens,cx,cy))
+ data.clip_start=.25;data.clip_end=1.8e7
+ data.dof.use_dof=True;data.dof.focus_distance=p.length-29
+ data.dof.aperture_fstop=3.2;data.dof.aperture_blades=9
+ return cam
+def make(i,t):
+ serial=ids[i][t]
+ col=b.data.collections.new(serial+'   /   '+names[i]);s.collection.children.link(col)
+ root=b.data.objects.new(serial+'   ·   '+names[i]+'级',None);col.objects.link(root)
+ root['舰号']=serial;root['舰级']=names[i];root['舰种']='攻击舰'
+ origin=V(((i-1)*1740.,(t-.5)*1330.,0))
+ root.location=origin
+ ship=Vessel(i,t,serial,col,mats)
+ objs=ship.run()
+ pts=[]
+ for o in objs:
+  a=np.empty(len(o.data.vertices)*3,np.float32);o.data.vertices.foreach_get('co',a)
+  pts.append(a.reshape(-1,3))
+  o.parent=root
+ pts=np.concatenate(pts)
+ print(serial,'components',len(objs),'faces',sum(len(o.data.polygons) for o in objs),'extents',np.ptp(pts,axis=0),flush=True)
+ cam=camera(serial+' · 检查',pts,origin,i,(2 if rev==5 else 3 if rev==6 else [.41,.35,.427][i]) if not release else [.41,.35,.427][i])
+ if release:
+  camera(serial+' · 反向',pts,origin,i,2)
+  camera(serial+' · 腹侧',pts,origin,i,3)
+ fleet.append((root,col,cam,pts))
+for t in range(2 if release else 1):
+ for i in range(3):make(i,1 if not release and rev in [5,6,8] else t)
+b.context.view_layer.update()
+s.camera=fleet[0][2]
+if release:
+ for scr in b.data.screens:
+  for a in scr.areas:
+   if a.type=='VIEW_3D':
+    sp=a.spaces.active;sp.camera=s.camera;sp.clip_end=2e7;sp.clip_start=.21;sp.overlay.show_overlays=False;sp.region_3d.view_perspective='CAMERA';sp.shading.color_type='MATERIAL';sp.shading.show_cavity=True
+ b.ops.wm.save_as_mainfile(filepath=str(D/'Triad.blend'),copy=True,compress=True)
+else:
+ for j,(o,c,cam,pts) in enumerate(fleet):
+  s.camera=cam
+  s.render.filepath=str(R/('ABC'[j]+'.png'))
+  b.ops.render.render(write_still=True)

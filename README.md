@@ -10,7 +10,7 @@
 
 这部非官方同人短片由 Mr.Lu 导演、制片。这里整理了 **B52 舰队工程、B55 连续运镜与 Rocket B 混音脚本、第三版片尾**。完整版长 200 秒，画幅 2580 × 1080，60 fps，共 12,000 帧。前 180 秒是正片，后 20 秒为十艘代表舰和制作名单。
 
-**[下载 Blender 舰队工程](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/Keel-R11-B52.blend)** · [渲染用代理网格](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/proxies.zip) · [配音台本](voice/README.md) · [复现步骤](docs/build.md) · [素材授权](ASSETS.md)
+**[下载 Blender 舰队工程](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/Keel-R11-B52.blend)** · [渲染用代理网格](https://github.com/freefoxcm/trisolaris-departure/releases/download/v1.0.0/proxies.zip) · [从零建模](modeling/INDEX.md) · [配音台本](voice/README.md) · [复现步骤](docs/build.md) · [素材授权](ASSETS.md)
 
 用 Blender 5.2.3 打开 `Keel-R11-B52.blend` 就能看模型和 43 秒机械演示。想看舱门如何锁紧，可跳到第 2496 帧。三分钟正片的相机和舰群由 Python 驱动。仓库不分发带第三方音轨的成片。
 
@@ -61,6 +61,52 @@
 | 08 烬脊 | 长楔艏和橙色肩甲保留到片尾。肩部增加热变色，B52 第 2041–2160 帧可看四束喷流依次升功率。 |
 | 24 天璇 | 低舰桥和金色纵线突出修长比例。R9 先等比缩小 30%，R10 随母舰改艏再等比缩小约 6.8%，保留了作业中的舱区。 |
 | 01 天权 | R8 的尖艏在 R10 改成平头双叉甲板。B47–48 增加尾部双层弧形甲板和错相导光。B52 检修探头能绕过撑杆折回原位。 |
+
+## 从空场景重建舰队
+
+[逐步依赖表与源码](modeling/INDEX.md) · [构建器](modeling/build.py) · [版本定义](modeling/plan.py) · [逐舰校验](modeling/source/check_final.py)
+
+从空场景开始，只需要本仓库的源码、参数表和舰名表。**无需先下载 Release、代理网格或历史 `.blend`。** 想先改一艘舰的轮廓，可以跑到 `attack5` 就停。想得到片尾定稿的 27 艘舰，运行到 `verify`。B52 是模型定稿，B55 负责正片渲染。
+
+### 第一次运行
+
+以下命令在仓库根目录的 Windows PowerShell 中执行。实测使用 Python 3.12 和 Blender 5.2.3 LTS，请按本机安装位置修改 `BLENDER`。Blender 自带 `bpy`、`bmesh` 和 NumPy。外部 Python 用[这些依赖](requirements.txt)处理网格、纹理和截面数据。B39 烘焙需要能创建 OpenGL 3.3 上下文的图形驱动。历史脚本保留 CUDA / OptiX 设置，测试机使用 NVIDIA 显卡。完整构建建议预留 15 GB 空间。
+
+```powershell
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+$env:BLENDER = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+& $py -X utf8 modeling/build.py --plan verify
+& $py -X utf8 modeling/build.py attack5
+& $py -X utf8 modeling/build.py --resume verify
+```
+
+1. `--plan verify` 只打印顺序。`attack5` 从空场景生成三型六艘攻击舰，打开 `work/modeling/Triad-R5/Triad-R5.blend` 即可检查。若跳过试建，最后一行去掉 `--resume`。
+2. `--resume verify` 在同一工作目录补齐前置步骤，生成 `work/modeling/Keel-R11-B52.blend` 和 `rebuild-report.json`。若只想看某一版，把 `verify` 换成 `R3`、`R8`、`R11` 或 `B48`。每步的相对输出路径见依赖表。
+3. 失败时查看 `work/modeling/.built/步骤名.log`，解决环境问题后用 `--resume` 继续。构建器把源码复制到工作区，每个 Blender 步骤用独立进程执行。续跑只检查完成标记和输出，不跟踪源码变化。修改参数或脚本后，用 `--out work/test-02` 指向新目录重新构建。
+
+### 版本为何分叉，又在哪里合并
+
+| 目标 | 输入与执行顺序 | 这一版做了什么 |
+|---|---|---|
+| R1 → R2 → R3 | 空场景分别生成 `KE`、`JL`、`LF` → 合并并本地化 → 读取 `positions-HM.json` 排阵 → 更新侦察舰 | KE 提供基础舰队，JL 提供护卫舰，LF 按装配脚本的旧名 LH 接入。R3 更新 06、07，给攻击舰腾出位置，保留 17 艘。 |
+| R4 / R5 → R6 | R3 + `attack4` → R4。**R3 + `attack5` → R5** → R6 | 两版各自装入六艘攻击舰。R4 供历史对照，R5 直接接 R3。R6 把推进效果装进 23 艘舰的场景。 |
+| 01 天权 | R3 → `mother` → `aft` → `open` → `cut` → `hangar` → `deck` → `wells` → `triple` → `keel` → `arc` | 上层建筑后移，腾出前甲板，切出机库、三座升降井，再放样舰艏。R7 用弧艏。`keel` 与 `arc` 一起生成 `flat`，供 R10 换艏，再由 `dawn` 重建 R11 母舰。 |
+| 24 天璇 / 27 白鹭 | `mother` → `vigil` → `pass11` → `pass18`。R3 → `relay` → 本地化 → `relay4` → 本地化 → `pulse` | 战列舰的 Pass12–17 是从 Pass11 分出的试验。通讯舰原用 08 号，合编改为 25，R8 再配对出 27。Relay08 目录中的 R4 与攻击舰 R4 各自独立。 |
+| R7 → R8 → R9 → R10 | 分别扫描 `R6`、`arc`、`pass18`、`pulse` → `stage7` → R7 → 测量 → R8 → 校验 → R9 → 校验并接入 `flat` | R7 合成 25 艘。R8 将 24、25 配对为 26、27。R9 校验运镜并将战列舰缩小 30%。R10 换平头双叉母舰，战列舰再缩小约 6.8%。 |
+| R11 | R10 + `dawn` → `metric` → 采样安装面和喷口 → `polish1` 至 `polish5` 逐级叠加 → 交付 | 统一米制坐标与运动参考系，逐步加入甲板设备、灯光、喷流、磨损和相机。此处的 R01–R05 文件是 R11 的内部步骤。 |
+| B36–B39 → B46 | R11 → 提取舷灯网格 → B36 几何 → B37 法线。结合表面颗粒、B38 着色器和图集烘焙 → 合并并精修 B39 → `probe` → B46 | 打包六张贴图，同时保留 B39 母舰单舰分支。B46 给 09、10、18、19 分配不同货载，10 号息壤使用双储罐。独立展示场景使用纯色背景，省去原星空图。 |
+| B47 → B48 → B49 → B50 | 扫描 B46 全舰队和 `solo39` 单舰 → `ribs` → `solo47` → 装回 B46 → 依次升级 | 根据截面构造尾部双层弧形甲板，嵌入导光件，修正灯座、环阵和舱门，再按舰体分别处理喷口、接缝与磨损。 |
+| B51 → B52 → `final` → `verify` | B50 → 推进与镜头 → 机械动作 → [片尾命名](modeling/source/credit_names.py) → 重新打开工程校验 | 检修臂收回、气闸闭锁、百叶错相开启。最后按 [fleet.json](fleet.json) 写入十艘代表舰的定稿名，其他舰保留舰号。早期代码仍用当时的检索名。 |
+
+### 动手改一个截面
+
+以 [攻击舰放样表](modeling/source/Triad-R5/layout.py) 为例，`hulls` 把主船体、肩甲、舰桥拆成沿纵轴排列的截面。每行依次给出纵向位置、半宽、顶部高度、底部高度和可选横向偏移，单位为米。试着把第一组 `Core` 的 `(-41,29,15,-17)` 改成 `(-41,31,15,-17)`，这一截面总宽会增加 4 米。用 `& $py -X utf8 modeling/build.py --out work/wider attack5` 单独生成新版。
+
+[几何工具](modeling/source/Triad-R5/forge.py)连接截面、封端并倒角，[装甲](modeling/source/Triad-R5/plates.py)和[装配脚本](modeling/source/Triad-R5/yard.py)加上分块、梁和设备，[表面](modeling/source/Triad-R5/surface.py)负责材质，[接触检查](modeling/source/Triad-R5/contact.py)用于排查悬空与穿插。改宽后先查看肩甲和梁的交界，再决定是否合入 R5。08/17、15/16、22/23 分别对应烬脊、开阳、星戟三型。
+
+**如何判断复现成功**　`verify` 会重新打开模型，检查外链、六张内嵌贴图、2,580 帧时间线及抽样帧的相机，并逐舰比对 [v1.0.0 基准](modeling/expected.json)。本次重建的 27 艘舰艇在对象名、舰种、舰名、网格数、顶点数和面数上全部吻合，共 7,646,311 个多边形。校验不比较每个顶点的坐标、渲染像素或文件哈希。改版时可停在 `final`，保留自己的设计差异。
 
 ## 从一艘舰到一支舰队
 

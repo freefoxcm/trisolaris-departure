@@ -104,6 +104,32 @@ def check_gallery():
     print("OK · bilingual README / 27 hulls and 3D meshes / 81 portraits / 54 details")
 
 
+def check_modeling():
+    from modeling.plan import steps
+
+    folder = root / "modeling"
+    index = read(folder / "INDEX.md")
+    listed = re.findall(r"^\| `([^`]+)` \|", index, re.M)
+    assert len(listed) == len(steps) and set(listed) == set(steps)
+    seen = set()
+    for key in listed:
+        source, script, options, output, needs = steps[key]
+        assert all(dep in seen for dep in (source, *needs) if dep), key
+        path = "source/" + script.lstrip("@")
+        assert (folder / path).is_file(), path
+        row = next(line for line in index.splitlines() if line.startswith(f"| `{key}` |"))
+        assert f"]({path})" in row and f"`{output}`" in row, key
+        if options:
+            assert f"`{options}`" in row, key
+        seen.add(key)
+    expected = json.loads(read(folder / "expected.json"))
+    assert set(expected) == {f"{i:02}" for i in range(1, 28)}
+    for ship in json.loads(read(root / "fleet.json")):
+        hull = expected[ship["id"]]
+        assert all(ship[k] == hull[k] for k in ("object", "name", "role")), ship
+    print(f"OK · {len(steps)} modeling steps / {len(expected)} hull references")
+
+
 def check_models():
     models = root / "models"
     for line in read(models / "SHA256SUMS").splitlines():
@@ -127,5 +153,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     check_cut()
     check_gallery()
+    check_modeling()
     if args.models:
         check_models()
