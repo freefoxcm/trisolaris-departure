@@ -1,0 +1,51 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1721
+PlayResY: 720
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Ship,Microsoft YaHei,37,&H00F3F6F8,&H00F3F6F8,&H40090602,&H7A060401,0,0,0,0,100,100,1.8,0,1,1.55,1.2,2,64,64,49,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:02.51,0:00:04.41,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}三颗太阳
+Dialogue: 0,0:00:04.98,0:00:07.43,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}两百余轮文明
+Dialogue: 0,0:00:07.54,0:00:09.53,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}在我们的世界
+Dialogue: 0,0:00:09.59,0:00:12.40,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}没有人敢向孩子许诺
+Dialogue: 0,0:00:12.46,0:00:16.09,Ship,,0,0,0,,{\fad(100,120)\blur0.45}明天　太阳还会不会升起
+Dialogue: 0,0:00:16.22,0:00:19.21,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}曾有漫过千载的长夜
+Dialogue: 0,0:00:19.27,0:00:23.23,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}海洋在黑暗中冻成磐石
+Dialogue: 0,0:00:23.53,0:00:25.86,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}也曾有三日凌空
+Dialogue: 0,0:00:25.92,0:00:28.03,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}人们期盼的黎明
+Dialogue: 0,0:00:28.09,0:00:31.32,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}却一瞬间　将万物焚尽
+Dialogue: 0,0:00:31.40,0:00:33.52,Ship,,0,0,0,,{\fad(100,120)\blur0.45}三颗恒星的引力
+Dialogue: 0,0:00:33.58,0:00:37.41,Ship,,0,0,0,,{\fad(100,120)\blur0.45}将我们脚下的大地生生撕裂
+Dialogue: 0,0:00:37.63,0:00:39.81,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord1.90\shad1.6}我们一次次毁灭
+Dialogue: 0,0:00:39.87,0:00:42.85,Ship,,0,0,0,,{\fad(100,120)\blur0.45}又一次次　在废墟之上
+Dialogue: 0,0:00:42.91,0:00:45.30,Ship,,0,0,0,,{\fad(100,120)\blur0.45}重新仰望星空
+Dialogue: 0,0:00:45.70,0:00:49.61,Ship,,0,0,0,,{\fad(100,120)\blur0.45}我们的星系　曾有十二颗行星
+Dialogue: 0,0:00:49.67,0:00:52.19,Ship,,0,0,0,,{\fad(100,120)\blur0.45}如今　脚下这一颗
+Dialogue: 0,0:00:52.25,0:00:55.21,Ship,,0,0,0,,{\fad(100,120)\blur0.45}是我们最后的故乡
+Dialogue: 0,0:00:55.74,0:00:58.38,Ship,,0,0,0,,{\fad(100,120)\blur0.45}直到遥远的星海深处
+Dialogue: 0,0:00:58.44,0:01:01.70,Ship,,0,0,0,,{\fad(100,120)\blur0.45}传来了另一个文明的声音
+Dialogue: 0,0:01:01.98,0:01:03.62,Ship,,0,0,0,,{\fad(100,120)\blur0.45\1c&HAFE2FF&\fsp2.7\bord2.05}到这里来吧
+Dialogue: 0,0:01:03.68,0:01:07.48,Ship,,0,0,0,,{\fad(100,120)\blur0.45\1c&HAFE2FF&\fsp2.7\bord2.05}我将帮助你们获得这个世界
+Dialogue: 0,0:01:07.72,0:01:10.68,Ship,,0,0,0,,{\fad(100,120)\blur0.45}那里　只有一颗太阳
+Dialogue: 0,0:01:10.74,0:01:11.73,Ship,,0,0,0,,{\fad(100,120)\blur0.45}在那里
+Dialogue: 0,0:01:11.79,0:01:13.26,Ship,,0,0,0,,{\fad(100,120)\blur0.45}每一个夜晚
+Dialogue: 0,0:01:13.32,0:01:15.55,Ship,,0,0,0,,{\fad(100,120)\blur0.45}都会迎来黎明
+Dialogue: 0,0:01:16.02,0:01:19.13,Ship,,0,0,0,,{\fad(100,120)\blur0.45}我们不知道　征途有多远
+Dialogue: 0,0:01:19.19,0:01:21.48,Ship,,0,0,0,,{\fad(100,120)\blur0.45}也不知道　我们之中
+Dialogue: 0,0:01:21.54,0:01:24.44,Ship,,0,0,0,,{\fad(100,120)\blur0.45}有多少人能活着抵达
+Dialogue: 0,0:01:24.50,0:01:29.38,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}但我们不会再向三颗太阳  乞求生存
+Dialogue: 0,0:01:29.80,0:01:33.29,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}纵使故乡终将化为灰烬
+Dialogue: 0,0:01:33.35,0:01:36.92,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}纵使此身终将归于星尘
+Dialogue: 0,0:01:37.03,0:01:40.70,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}纵使岁月抹去我们的名字
+Dialogue: 0,0:01:40.96,0:01:43.43,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}我们不想成为英雄
+Dialogue: 0,0:01:43.49,0:01:45.85,Ship,,0,0,0,,{\fad(100,120)\blur0.45\bord2.05\shad1.45}也不需要被追悼
+Dialogue: 0,0:01:46.02,0:01:48.15,Ship,,0,0,0,,{\fad(100,120)\blur0.45}只愿这只舰队
+Dialogue: 0,0:01:48.21,0:01:51.76,Ship,,0,0,0,,{\fad(100,120)\blur0.45}把文明的希望　带向群星
+Dialogue: 0,0:01:52.50,0:01:55.86,Ship,,0,0,0,,{\fad(100,120)\blur0.45\fs39\bord2.3\shad1.65}此去　不问归期
+Dialogue: 0,0:01:57.14,0:02:00.24,Ship,,0,0,0,,{\fad(100,120)\blur0.45\fs39\bord2.3\shad1.65}此去　再无归途

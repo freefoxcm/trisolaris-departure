@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 -580 1200 1040" width="1200" height="1040">
+  <title>三体舰队 · 舰徽</title>
+  <g fill="#d8d3c1">
+    <path id="sector" d="M-182 -176L0 -535L182 -176H62L0 -296L-62 -176Z"/>
+    <use href="#sector" transform="rotate(120)"/>
+    <use href="#sector" transform="rotate(240)"/>
+  </g>
+  <path fill="#8c3527" d="M77 0L54.447 54.447L0 77L-54.447 54.447L-77 0L-54.447 -54.447L0 -77L54.447 -54.447Z"/>
+</svg>

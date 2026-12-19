@@ -1,0 +1,4598 @@
+[
+  {
+    "first": 1,
+    "last": 7,
+    "takes": [
+      {
+        "file": "01-07-take1.mp3",
+        "duration": 17.36,
+        "words": [
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 0,
+            "end": 0.131
+          },
+          {
+            "text": "restrained",
+            "type": "word",
+            "start": 0.147,
+            "end": 0.181
+          },
+          {
+            "text": "sadness,",
+            "type": "word",
+            "start": 0.198,
+            "end": 0.248
+          },
+          {
+            "text": "slow",
+            "type": "word",
+            "start": 0.265,
+            "end": 0.282
+          },
+          {
+            "text": "and",
+            "type": "word",
+            "start": 0.299,
+            "end": 0.316
+          },
+          {
+            "text": "reflective]",
+            "type": "word",
+            "start": 0.333,
+            "end": 0.383
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 0.4,
+            "end": 0.64
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 0.64,
+            "end": 0.96
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 0.96,
+            "end": 1.12
+          },
+          {
+            "text": "阳。",
+            "type": "word",
+            "start": 1.12,
+            "end": 1.76
+          },
+          {
+            "text": "两",
+            "type": "word",
+            "start": 2.24,
+            "end": 2.48
+          },
+          {
+            "text": "百",
+            "type": "word",
+            "start": 2.48,
+            "end": 2.64
+          },
+          {
+            "text": "余",
+            "type": "word",
+            "start": 2.64,
+            "end": 2.8
+          },
+          {
+            "text": "轮",
+            "type": "word",
+            "start": 2.8,
+            "end": 3.2
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 3.2,
+            "end": 3.32
+          },
+          {
+            "text": "明。",
+            "type": "word",
+            "start": 3.32,
+            "end": 3.96
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.56
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 4.56,
+            "end": 4.747
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 4.747,
+            "end": 4.933
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 4.933,
+            "end": 5.12
+          },
+          {
+            "text": "世",
+            "type": "word",
+            "start": 5.12,
+            "end": 5.28
+          },
+          {
+            "text": "界，",
+            "type": "word",
+            "start": 5.28,
+            "end": 6.16
+          },
+          {
+            "text": "没",
+            "type": "word",
+            "start": 6.16,
+            "end": 6.347
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 6.347,
+            "end": 6.533
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 6.533,
+            "end": 6.72
+          },
+          {
+            "text": "敢",
+            "type": "word",
+            "start": 6.72,
+            "end": 6.96
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 6.96,
+            "end": 7.12
+          },
+          {
+            "text": "孩",
+            "type": "word",
+            "start": 7.12,
+            "end": 7.32
+          },
+          {
+            "text": "子",
+            "type": "word",
+            "start": 7.32,
+            "end": 7.52
+          },
+          {
+            "text": "许",
+            "type": "word",
+            "start": 7.52,
+            "end": 7.68
+          },
+          {
+            "text": "诺，",
+            "type": "word",
+            "start": 7.68,
+            "end": 8.64
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 8.64,
+            "end": 8.84
+          },
+          {
+            "text": "天，",
+            "type": "word",
+            "start": 8.84,
+            "end": 9.68
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 9.68,
+            "end": 9.88
+          },
+          {
+            "text": "阳",
+            "type": "word",
+            "start": 9.88,
+            "end": 10.08
+          },
+          {
+            "text": "还",
+            "type": "word",
+            "start": 10.08,
+            "end": 10.24
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 10.24,
+            "end": 10.4
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 10.4,
+            "end": 10.64
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 10.64,
+            "end": 10.88
+          },
+          {
+            "text": "升",
+            "type": "word",
+            "start": 10.88,
+            "end": 11
+          },
+          {
+            "text": "起。",
+            "type": "word",
+            "start": 11,
+            "end": 11.6
+          },
+          {
+            "text": "[quietly,",
+            "type": "word",
+            "start": 12.08,
+            "end": 12.114
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 12.122,
+            "end": 12.131
+          },
+          {
+            "text": "a",
+            "type": "word",
+            "start": 12.139,
+            "end": 12.147
+          },
+          {
+            "text": "sense",
+            "type": "word",
+            "start": 12.156,
+            "end": 12.164
+          },
+          {
+            "text": "of",
+            "type": "word",
+            "start": 12.173,
+            "end": 12.181
+          },
+          {
+            "text": "distant",
+            "type": "word",
+            "start": 12.189,
+            "end": 12.206
+          },
+          {
+            "text": "memory]",
+            "type": "word",
+            "start": 12.215,
+            "end": 12.232
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 12.24,
+            "end": 12.4
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 12.4,
+            "end": 12.64
+          },
+          {
+            "text": "漫",
+            "type": "word",
+            "start": 12.64,
+            "end": 12.88
+          },
+          {
+            "text": "过",
+            "type": "word",
+            "start": 12.88,
+            "end": 13.12
+          },
+          {
+            "text": "千",
+            "type": "word",
+            "start": 13.12,
+            "end": 13.28
+          },
+          {
+            "text": "载",
+            "type": "word",
+            "start": 13.28,
+            "end": 13.44
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 13.44,
+            "end": 13.76
+          },
+          {
+            "text": "长",
+            "type": "word",
+            "start": 13.76,
+            "end": 13.92
+          },
+          {
+            "text": "夜，",
+            "type": "word",
+            "start": 13.92,
+            "end": 14.88
+          },
+          {
+            "text": "海",
+            "type": "word",
+            "start": 14.88,
+            "end": 15.08
+          },
+          {
+            "text": "洋",
+            "type": "word",
+            "start": 15.08,
+            "end": 15.28
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 15.28,
+            "end": 15.52
+          },
+          {
+            "text": "黑",
+            "type": "word",
+            "start": 15.52,
+            "end": 15.76
+          },
+          {
+            "text": "暗",
+            "type": "word",
+            "start": 15.76,
+            "end": 16
+          },
+          {
+            "text": "中",
+            "type": "word",
+            "start": 16,
+            "end": 16.32
+          },
+          {
+            "text": "冻",
+            "type": "word",
+            "start": 16.32,
+            "end": 16.56
+          },
+          {
+            "text": "成",
+            "type": "word",
+            "start": 16.56,
+            "end": 16.88
+          },
+          {
+            "text": "磐",
+            "type": "word",
+            "start": 16.88,
+            "end": 17.12
+          },
+          {
+            "text": "石。",
+            "type": "word",
+            "start": 17.12,
+            "end": 17.44
+          }
+        ]
+      },
+      {
+        "file": "01-07-take2.mp3",
+        "duration": 16.88,
+        "words": [
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 0,
+            "end": 0.131
+          },
+          {
+            "text": "restrained",
+            "type": "word",
+            "start": 0.147,
+            "end": 0.181
+          },
+          {
+            "text": "sadness,",
+            "type": "word",
+            "start": 0.198,
+            "end": 0.248
+          },
+          {
+            "text": "slow",
+            "type": "word",
+            "start": 0.265,
+            "end": 0.282
+          },
+          {
+            "text": "and",
+            "type": "word",
+            "start": 0.299,
+            "end": 0.316
+          },
+          {
+            "text": "reflective]",
+            "type": "word",
+            "start": 0.333,
+            "end": 0.383
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 0.4,
+            "end": 0.64
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 0.64,
+            "end": 0.96
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 0.96,
+            "end": 1.16
+          },
+          {
+            "text": "阳。",
+            "type": "word",
+            "start": 1.16,
+            "end": 1.8
+          },
+          {
+            "text": "两",
+            "type": "word",
+            "start": 2.24,
+            "end": 2.48
+          },
+          {
+            "text": "百",
+            "type": "word",
+            "start": 2.48,
+            "end": 2.64
+          },
+          {
+            "text": "余",
+            "type": "word",
+            "start": 2.64,
+            "end": 2.8
+          },
+          {
+            "text": "轮",
+            "type": "word",
+            "start": 2.8,
+            "end": 3.12
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 3.12,
+            "end": 3.24
+          },
+          {
+            "text": "明。",
+            "type": "word",
+            "start": 3.24,
+            "end": 3.44
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 4.4,
+            "end": 4.48
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.667
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 4.667,
+            "end": 4.853
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 4.853,
+            "end": 5.04
+          },
+          {
+            "text": "世",
+            "type": "word",
+            "start": 5.04,
+            "end": 5.2
+          },
+          {
+            "text": "界，",
+            "type": "word",
+            "start": 5.2,
+            "end": 6
+          },
+          {
+            "text": "没",
+            "type": "word",
+            "start": 6,
+            "end": 6.187
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 6.187,
+            "end": 6.373
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 6.373,
+            "end": 6.56
+          },
+          {
+            "text": "敢",
+            "type": "word",
+            "start": 6.56,
+            "end": 6.8
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 6.8,
+            "end": 6.96
+          },
+          {
+            "text": "孩",
+            "type": "word",
+            "start": 6.96,
+            "end": 7.16
+          },
+          {
+            "text": "子",
+            "type": "word",
+            "start": 7.16,
+            "end": 7.36
+          },
+          {
+            "text": "许",
+            "type": "word",
+            "start": 7.36,
+            "end": 7.52
+          },
+          {
+            "text": "诺，",
+            "type": "word",
+            "start": 7.52,
+            "end": 8.4
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 8.4,
+            "end": 8.6
+          },
+          {
+            "text": "天，",
+            "type": "word",
+            "start": 8.6,
+            "end": 9.44
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 9.44,
+            "end": 9.64
+          },
+          {
+            "text": "阳",
+            "type": "word",
+            "start": 9.64,
+            "end": 9.84
+          },
+          {
+            "text": "还",
+            "type": "word",
+            "start": 9.84,
+            "end": 10
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 10,
+            "end": 10.16
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 10.16,
+            "end": 10.4
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 10.4,
+            "end": 10.64
+          },
+          {
+            "text": "升",
+            "type": "word",
+            "start": 10.64,
+            "end": 10.76
+          },
+          {
+            "text": "起。",
+            "type": "word",
+            "start": 10.76,
+            "end": 11.28
+          },
+          {
+            "text": "[quietly,",
+            "type": "word",
+            "start": 11.68,
+            "end": 11.731
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 11.743,
+            "end": 11.756
+          },
+          {
+            "text": "a",
+            "type": "word",
+            "start": 11.768,
+            "end": 11.781
+          },
+          {
+            "text": "sense",
+            "type": "word",
+            "start": 11.794,
+            "end": 11.806
+          },
+          {
+            "text": "of",
+            "type": "word",
+            "start": 11.819,
+            "end": 11.832
+          },
+          {
+            "text": "distant",
+            "type": "word",
+            "start": 11.844,
+            "end": 11.869
+          },
+          {
+            "text": "memory]",
+            "type": "word",
+            "start": 11.882,
+            "end": 11.907
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 11.92,
+            "end": 12.08
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 12.08,
+            "end": 12.24
+          },
+          {
+            "text": "漫",
+            "type": "word",
+            "start": 12.24,
+            "end": 12.48
+          },
+          {
+            "text": "过",
+            "type": "word",
+            "start": 12.48,
+            "end": 12.72
+          },
+          {
+            "text": "千",
+            "type": "word",
+            "start": 12.72,
+            "end": 12.88
+          },
+          {
+            "text": "载",
+            "type": "word",
+            "start": 12.88,
+            "end": 13.12
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 13.12,
+            "end": 13.44
+          },
+          {
+            "text": "长",
+            "type": "word",
+            "start": 13.44,
+            "end": 13.6
+          },
+          {
+            "text": "夜，",
+            "type": "word",
+            "start": 13.6,
+            "end": 14.48
+          },
+          {
+            "text": "海",
+            "type": "word",
+            "start": 14.48,
+            "end": 14.68
+          },
+          {
+            "text": "洋",
+            "type": "word",
+            "start": 14.68,
+            "end": 14.88
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 14.88,
+            "end": 15.12
+          },
+          {
+            "text": "黑",
+            "type": "word",
+            "start": 15.12,
+            "end": 15.36
+          },
+          {
+            "text": "暗",
+            "type": "word",
+            "start": 15.36,
+            "end": 15.6
+          },
+          {
+            "text": "中",
+            "type": "word",
+            "start": 15.6,
+            "end": 15.84
+          },
+          {
+            "text": "冻",
+            "type": "word",
+            "start": 15.84,
+            "end": 16.08
+          },
+          {
+            "text": "成",
+            "type": "word",
+            "start": 16.08,
+            "end": 16.4
+          },
+          {
+            "text": "磐",
+            "type": "word",
+            "start": 16.4,
+            "end": 16.64
+          },
+          {
+            "text": "石。",
+            "type": "word",
+            "start": 16.64,
+            "end": 16.96
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "first": 8,
+    "last": 15,
+    "takes": [
+      {
+        "file": "08-15-take1.mp3",
+        "duration": 19.12,
+        "words": [
+          {
+            "text": "[grave,",
+            "type": "word",
+            "start": 0,
+            "end": 0.046
+          },
+          {
+            "text": "restrained,",
+            "type": "word",
+            "start": 0.057,
+            "end": 0.091
+          },
+          {
+            "text": "deliberate]",
+            "type": "word",
+            "start": 0.103,
+            "end": 0.149
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.36
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 0.36,
+            "end": 0.56
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 0.56,
+            "end": 0.88
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 0.88,
+            "end": 1.12
+          },
+          {
+            "text": "日",
+            "type": "word",
+            "start": 1.12,
+            "end": 1.36
+          },
+          {
+            "text": "凌",
+            "type": "word",
+            "start": 1.36,
+            "end": 1.6
+          },
+          {
+            "text": "空，",
+            "type": "word",
+            "start": 1.6,
+            "end": 2.4
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 2.48,
+            "end": 2.72
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 2.72,
+            "end": 2.96
+          },
+          {
+            "text": "期",
+            "type": "word",
+            "start": 2.96,
+            "end": 3.12
+          },
+          {
+            "text": "盼",
+            "type": "word",
+            "start": 3.12,
+            "end": 3.28
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 3.28,
+            "end": 3.52
+          },
+          {
+            "text": "黎",
+            "type": "word",
+            "start": 3.52,
+            "end": 3.64
+          },
+          {
+            "text": "明，",
+            "type": "word",
+            "start": 3.64,
+            "end": 4.32
+          },
+          {
+            "text": "却",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.64
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 4.64,
+            "end": 4.933
+          },
+          {
+            "text": "瞬",
+            "type": "word",
+            "start": 4.933,
+            "end": 5.227
+          },
+          {
+            "text": "间，",
+            "type": "word",
+            "start": 5.227,
+            "end": 5.76
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 5.76,
+            "end": 6
+          },
+          {
+            "text": "万",
+            "type": "word",
+            "start": 6,
+            "end": 6.24
+          },
+          {
+            "text": "物",
+            "type": "word",
+            "start": 6.24,
+            "end": 6.48
+          },
+          {
+            "text": "焚",
+            "type": "word",
+            "start": 6.48,
+            "end": 6.64
+          },
+          {
+            "text": "尽。",
+            "type": "word",
+            "start": 6.64,
+            "end": 7.68
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 7.8,
+            "end": 7.92
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 7.92,
+            "end": 8.16
+          },
+          {
+            "text": "恒",
+            "type": "word",
+            "start": 8.16,
+            "end": 8.32
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 8.32,
+            "end": 8.48
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 8.48,
+            "end": 8.72
+          },
+          {
+            "text": "引",
+            "type": "word",
+            "start": 8.72,
+            "end": 8.84
+          },
+          {
+            "text": "力，",
+            "type": "word",
+            "start": 8.84,
+            "end": 9.44
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 9.52,
+            "end": 9.6
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 9.6,
+            "end": 9.8
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 9.8,
+            "end": 10
+          },
+          {
+            "text": "脚",
+            "type": "word",
+            "start": 10,
+            "end": 10.16
+          },
+          {
+            "text": "下",
+            "type": "word",
+            "start": 10.16,
+            "end": 10.36
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 10.36,
+            "end": 10.56
+          },
+          {
+            "text": "大",
+            "type": "word",
+            "start": 10.56,
+            "end": 10.92
+          },
+          {
+            "text": "地",
+            "type": "word",
+            "start": 10.92,
+            "end": 11.28
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 11.28,
+            "end": 11.52
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 11.52,
+            "end": 11.76
+          },
+          {
+            "text": "撕",
+            "type": "word",
+            "start": 11.76,
+            "end": 11.92
+          },
+          {
+            "text": "裂。",
+            "type": "word",
+            "start": 11.92,
+            "end": 12.88
+          },
+          {
+            "text": "[sad,",
+            "type": "word",
+            "start": 12.887,
+            "end": 12.907
+          },
+          {
+            "text": "quietly",
+            "type": "word",
+            "start": 12.913,
+            "end": 12.927
+          },
+          {
+            "text": "resolute]",
+            "type": "word",
+            "start": 12.933,
+            "end": 12.953
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 12.96,
+            "end": 13.16
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 13.16,
+            "end": 13.36
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 13.36,
+            "end": 13.573
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 13.573,
+            "end": 13.787
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 13.787,
+            "end": 14
+          },
+          {
+            "text": "毁",
+            "type": "word",
+            "start": 14,
+            "end": 14.16
+          },
+          {
+            "text": "灭，",
+            "type": "word",
+            "start": 14.16,
+            "end": 14.96
+          },
+          {
+            "text": "又",
+            "type": "word",
+            "start": 15.32,
+            "end": 15.44
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 15.44,
+            "end": 15.56
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 15.56,
+            "end": 15.68
+          },
+          {
+            "text": "次，",
+            "type": "word",
+            "start": 15.68,
+            "end": 16.12
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 16.12,
+            "end": 16.48
+          },
+          {
+            "text": "废",
+            "type": "word",
+            "start": 16.48,
+            "end": 16.64
+          },
+          {
+            "text": "墟",
+            "type": "word",
+            "start": 16.64,
+            "end": 16.88
+          },
+          {
+            "text": "之",
+            "type": "word",
+            "start": 16.88,
+            "end": 17
+          },
+          {
+            "text": "上，",
+            "type": "word",
+            "start": 17,
+            "end": 17.6
+          },
+          {
+            "text": "重",
+            "type": "word",
+            "start": 17.84,
+            "end": 17.96
+          },
+          {
+            "text": "新",
+            "type": "word",
+            "start": 17.96,
+            "end": 18.08
+          },
+          {
+            "text": "仰",
+            "type": "word",
+            "start": 18.08,
+            "end": 18.32
+          },
+          {
+            "text": "望",
+            "type": "word",
+            "start": 18.32,
+            "end": 18.56
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 18.56,
+            "end": 18.68
+          },
+          {
+            "text": "空。",
+            "type": "word",
+            "start": 18.68,
+            "end": 19.2
+          }
+        ]
+      },
+      {
+        "file": "08-15-take2.mp3",
+        "duration": 18.4,
+        "words": [
+          {
+            "text": "[grave,",
+            "type": "word",
+            "start": 0,
+            "end": 0.046
+          },
+          {
+            "text": "restrained,",
+            "type": "word",
+            "start": 0.057,
+            "end": 0.091
+          },
+          {
+            "text": "deliberate]",
+            "type": "word",
+            "start": 0.103,
+            "end": 0.149
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.36
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 0.36,
+            "end": 0.56
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 0.56,
+            "end": 0.96
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 0.96,
+            "end": 1.2
+          },
+          {
+            "text": "日",
+            "type": "word",
+            "start": 1.2,
+            "end": 1.44
+          },
+          {
+            "text": "凌",
+            "type": "word",
+            "start": 1.44,
+            "end": 1.68
+          },
+          {
+            "text": "空，",
+            "type": "word",
+            "start": 1.68,
+            "end": 2.4
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 2.48,
+            "end": 2.72
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 2.72,
+            "end": 2.96
+          },
+          {
+            "text": "期",
+            "type": "word",
+            "start": 2.96,
+            "end": 3.08
+          },
+          {
+            "text": "盼",
+            "type": "word",
+            "start": 3.08,
+            "end": 3.2
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 3.2,
+            "end": 3.44
+          },
+          {
+            "text": "黎",
+            "type": "word",
+            "start": 3.44,
+            "end": 3.6
+          },
+          {
+            "text": "明，",
+            "type": "word",
+            "start": 3.6,
+            "end": 4.24
+          },
+          {
+            "text": "却",
+            "type": "word",
+            "start": 4.36,
+            "end": 4.48
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.773
+          },
+          {
+            "text": "瞬",
+            "type": "word",
+            "start": 4.773,
+            "end": 5.067
+          },
+          {
+            "text": "间，",
+            "type": "word",
+            "start": 5.067,
+            "end": 5.6
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 5.6,
+            "end": 5.84
+          },
+          {
+            "text": "万",
+            "type": "word",
+            "start": 5.84,
+            "end": 6.08
+          },
+          {
+            "text": "物",
+            "type": "word",
+            "start": 6.08,
+            "end": 6.32
+          },
+          {
+            "text": "焚",
+            "type": "word",
+            "start": 6.32,
+            "end": 6.48
+          },
+          {
+            "text": "尽。",
+            "type": "word",
+            "start": 6.48,
+            "end": 7.52
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 7.6,
+            "end": 7.76
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 7.76,
+            "end": 8
+          },
+          {
+            "text": "恒",
+            "type": "word",
+            "start": 8,
+            "end": 8.16
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 8.16,
+            "end": 8.32
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 8.32,
+            "end": 8.56
+          },
+          {
+            "text": "引",
+            "type": "word",
+            "start": 8.56,
+            "end": 8.68
+          },
+          {
+            "text": "力，",
+            "type": "word",
+            "start": 8.68,
+            "end": 9.2
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 9.24,
+            "end": 9.28
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 9.28,
+            "end": 9.48
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 9.48,
+            "end": 9.68
+          },
+          {
+            "text": "脚",
+            "type": "word",
+            "start": 9.68,
+            "end": 9.84
+          },
+          {
+            "text": "下",
+            "type": "word",
+            "start": 9.84,
+            "end": 10.04
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 10.04,
+            "end": 10.24
+          },
+          {
+            "text": "大",
+            "type": "word",
+            "start": 10.24,
+            "end": 10.56
+          },
+          {
+            "text": "地",
+            "type": "word",
+            "start": 10.56,
+            "end": 10.88
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 10.88,
+            "end": 11.16
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 11.16,
+            "end": 11.44
+          },
+          {
+            "text": "撕",
+            "type": "word",
+            "start": 11.44,
+            "end": 11.52
+          },
+          {
+            "text": "裂。",
+            "type": "word",
+            "start": 11.52,
+            "end": 11.76
+          },
+          {
+            "text": "[sad,",
+            "type": "word",
+            "start": 11.8,
+            "end": 11.88
+          },
+          {
+            "text": "quietly",
+            "type": "word",
+            "start": 11.9,
+            "end": 11.947
+          },
+          {
+            "text": "resolute]",
+            "type": "word",
+            "start": 11.973,
+            "end": 12.4
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 12.48,
+            "end": 12.64
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 12.64,
+            "end": 12.8
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 12.8,
+            "end": 13.04
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 13.04,
+            "end": 13.28
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 13.28,
+            "end": 13.52
+          },
+          {
+            "text": "毁",
+            "type": "word",
+            "start": 13.52,
+            "end": 13.68
+          },
+          {
+            "text": "灭，",
+            "type": "word",
+            "start": 13.68,
+            "end": 14.4
+          },
+          {
+            "text": "又",
+            "type": "word",
+            "start": 14.76,
+            "end": 14.88
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 14.88,
+            "end": 15
+          },
+          {
+            "text": "次",
+            "type": "word",
+            "start": 15,
+            "end": 15.12
+          },
+          {
+            "text": "次，",
+            "type": "word",
+            "start": 15.12,
+            "end": 15.68
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 15.68,
+            "end": 15.84
+          },
+          {
+            "text": "废",
+            "type": "word",
+            "start": 15.84,
+            "end": 16
+          },
+          {
+            "text": "墟",
+            "type": "word",
+            "start": 16,
+            "end": 16.24
+          },
+          {
+            "text": "之",
+            "type": "word",
+            "start": 16.24,
+            "end": 16.36
+          },
+          {
+            "text": "上，",
+            "type": "word",
+            "start": 16.36,
+            "end": 16.96
+          },
+          {
+            "text": "重",
+            "type": "word",
+            "start": 17.2,
+            "end": 17.32
+          },
+          {
+            "text": "新",
+            "type": "word",
+            "start": 17.32,
+            "end": 17.44
+          },
+          {
+            "text": "仰",
+            "type": "word",
+            "start": 17.44,
+            "end": 17.6
+          },
+          {
+            "text": "望",
+            "type": "word",
+            "start": 17.6,
+            "end": 17.92
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 17.92,
+            "end": 18.04
+          },
+          {
+            "text": "空。",
+            "type": "word",
+            "start": 18.04,
+            "end": 18.48
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "first": 16,
+    "last": 22,
+    "takes": [
+      {
+        "file": "16-22-take1.mp3",
+        "duration": 17.36,
+        "words": [
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 0,
+            "end": 0.042
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 0.051,
+            "end": 0.059
+          },
+          {
+            "text": "a",
+            "type": "word",
+            "start": 0.067,
+            "end": 0.076
+          },
+          {
+            "text": "quiet",
+            "type": "word",
+            "start": 0.084,
+            "end": 0.093
+          },
+          {
+            "text": "sense",
+            "type": "word",
+            "start": 0.101,
+            "end": 0.109
+          },
+          {
+            "text": "of",
+            "type": "word",
+            "start": 0.118,
+            "end": 0.126
+          },
+          {
+            "text": "loss]",
+            "type": "word",
+            "start": 0.135,
+            "end": 0.152
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.32
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 0.32,
+            "end": 0.48
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 0.48,
+            "end": 0.64
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 0.64,
+            "end": 0.96
+          },
+          {
+            "text": "系，",
+            "type": "word",
+            "start": 0.96,
+            "end": 1.6
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 1.6,
+            "end": 1.76
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 1.76,
+            "end": 2
+          },
+          {
+            "text": "十",
+            "type": "word",
+            "start": 2,
+            "end": 2.2
+          },
+          {
+            "text": "二",
+            "type": "word",
+            "start": 2.2,
+            "end": 2.4
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 2.4,
+            "end": 2.64
+          },
+          {
+            "text": "行",
+            "type": "word",
+            "start": 2.64,
+            "end": 2.8
+          },
+          {
+            "text": "星。",
+            "type": "word",
+            "start": 2.8,
+            "end": 3.48
+          },
+          {
+            "text": "如",
+            "type": "word",
+            "start": 4,
+            "end": 4.2
+          },
+          {
+            "text": "今，",
+            "type": "word",
+            "start": 4.2,
+            "end": 5.04
+          },
+          {
+            "text": "脚",
+            "type": "word",
+            "start": 5.04,
+            "end": 5.2
+          },
+          {
+            "text": "下",
+            "type": "word",
+            "start": 5.2,
+            "end": 5.36
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 5.36,
+            "end": 5.56
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 5.56,
+            "end": 5.76
+          },
+          {
+            "text": "颗，",
+            "type": "word",
+            "start": 5.76,
+            "end": 6
+          },
+          {
+            "text": "是",
+            "type": "word",
+            "start": 6.48,
+            "end": 6.64
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 6.64,
+            "end": 6.8
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 6.8,
+            "end": 6.96
+          },
+          {
+            "text": "最",
+            "type": "word",
+            "start": 6.96,
+            "end": 7.12
+          },
+          {
+            "text": "后",
+            "type": "word",
+            "start": 7.12,
+            "end": 7.28
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 7.28,
+            "end": 7.52
+          },
+          {
+            "text": "故",
+            "type": "word",
+            "start": 7.52,
+            "end": 7.64
+          },
+          {
+            "text": "乡。",
+            "type": "word",
+            "start": 7.64,
+            "end": 7.92
+          },
+          {
+            "text": "[softly,",
+            "type": "word",
+            "start": 7.947,
+            "end": 8.32
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 8.48,
+            "end": 8.64
+          },
+          {
+            "text": "cautious",
+            "type": "word",
+            "start": 8.649,
+            "end": 8.676
+          },
+          {
+            "text": "wonder]",
+            "type": "word",
+            "start": 8.684,
+            "end": 8.711
+          },
+          {
+            "text": "直",
+            "type": "word",
+            "start": 8.72,
+            "end": 8.92
+          },
+          {
+            "text": "到",
+            "type": "word",
+            "start": 8.92,
+            "end": 9.12
+          },
+          {
+            "text": "遥",
+            "type": "word",
+            "start": 9.12,
+            "end": 9.28
+          },
+          {
+            "text": "远",
+            "type": "word",
+            "start": 9.28,
+            "end": 9.44
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 9.44,
+            "end": 9.68
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 9.68,
+            "end": 9.84
+          },
+          {
+            "text": "海",
+            "type": "word",
+            "start": 9.84,
+            "end": 10.16
+          },
+          {
+            "text": "深",
+            "type": "word",
+            "start": 10.16,
+            "end": 10.32
+          },
+          {
+            "text": "处，",
+            "type": "word",
+            "start": 10.32,
+            "end": 10.64
+          },
+          {
+            "text": "传",
+            "type": "word",
+            "start": 11.12,
+            "end": 11.28
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 11.28,
+            "end": 11.44
+          },
+          {
+            "text": "了",
+            "type": "word",
+            "start": 11.44,
+            "end": 11.6
+          },
+          {
+            "text": "另",
+            "type": "word",
+            "start": 11.6,
+            "end": 11.76
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 11.76,
+            "end": 11.92
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 11.92,
+            "end": 12.08
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 12.08,
+            "end": 12.2
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 12.2,
+            "end": 12.32
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 12.32,
+            "end": 12.48
+          },
+          {
+            "text": "声",
+            "type": "word",
+            "start": 12.48,
+            "end": 12.64
+          },
+          {
+            "text": "音：",
+            "type": "word",
+            "start": 12.64,
+            "end": 12.88
+          },
+          {
+            "text": "[warmly,",
+            "type": "word",
+            "start": 12.96,
+            "end": 13.28
+          },
+          {
+            "text": "intimate,",
+            "type": "word",
+            "start": 13.36,
+            "end": 13.543
+          },
+          {
+            "text": "sincere]",
+            "type": "word",
+            "start": 13.566,
+            "end": 13.657
+          },
+          {
+            "text": "到",
+            "type": "word",
+            "start": 13.68,
+            "end": 13.813
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 13.813,
+            "end": 13.947
+          },
+          {
+            "text": "里",
+            "type": "word",
+            "start": 13.947,
+            "end": 14.08
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 14.08,
+            "end": 14.24
+          },
+          {
+            "text": "吧，",
+            "type": "word",
+            "start": 14.24,
+            "end": 14.56
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 15.04,
+            "end": 15.28
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 15.28,
+            "end": 15.44
+          },
+          {
+            "text": "帮",
+            "type": "word",
+            "start": 15.44,
+            "end": 15.6
+          },
+          {
+            "text": "助",
+            "type": "word",
+            "start": 15.6,
+            "end": 15.76
+          },
+          {
+            "text": "你",
+            "type": "word",
+            "start": 15.76,
+            "end": 16
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 16,
+            "end": 16.24
+          },
+          {
+            "text": "获",
+            "type": "word",
+            "start": 16.24,
+            "end": 16.4
+          },
+          {
+            "text": "得",
+            "type": "word",
+            "start": 16.4,
+            "end": 16.56
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 16.56,
+            "end": 16.7
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 16.7,
+            "end": 16.84
+          },
+          {
+            "text": "世",
+            "type": "word",
+            "start": 16.84,
+            "end": 16.98
+          },
+          {
+            "text": "界。",
+            "type": "word",
+            "start": 16.98,
+            "end": 17.44
+          }
+        ]
+      },
+      {
+        "file": "16-22-take2.mp3",
+        "duration": 17.84,
+        "words": [
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 0,
+            "end": 0.042
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 0.051,
+            "end": 0.059
+          },
+          {
+            "text": "a",
+            "type": "word",
+            "start": 0.067,
+            "end": 0.076
+          },
+          {
+            "text": "quiet",
+            "type": "word",
+            "start": 0.084,
+            "end": 0.093
+          },
+          {
+            "text": "sense",
+            "type": "word",
+            "start": 0.101,
+            "end": 0.109
+          },
+          {
+            "text": "of",
+            "type": "word",
+            "start": 0.118,
+            "end": 0.126
+          },
+          {
+            "text": "loss]",
+            "type": "word",
+            "start": 0.135,
+            "end": 0.152
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.32
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 0.32,
+            "end": 0.48
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 0.48,
+            "end": 0.64
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 0.64,
+            "end": 0.96
+          },
+          {
+            "text": "系，",
+            "type": "word",
+            "start": 0.96,
+            "end": 1.68
+          },
+          {
+            "text": "曾",
+            "type": "word",
+            "start": 1.68,
+            "end": 1.92
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 1.92,
+            "end": 2.08
+          },
+          {
+            "text": "十",
+            "type": "word",
+            "start": 2.08,
+            "end": 2.28
+          },
+          {
+            "text": "二",
+            "type": "word",
+            "start": 2.28,
+            "end": 2.48
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 2.48,
+            "end": 2.72
+          },
+          {
+            "text": "行",
+            "type": "word",
+            "start": 2.72,
+            "end": 2.88
+          },
+          {
+            "text": "星。",
+            "type": "word",
+            "start": 2.88,
+            "end": 4
+          },
+          {
+            "text": "如",
+            "type": "word",
+            "start": 4.16,
+            "end": 4.36
+          },
+          {
+            "text": "今，",
+            "type": "word",
+            "start": 4.36,
+            "end": 5.28
+          },
+          {
+            "text": "脚",
+            "type": "word",
+            "start": 5.28,
+            "end": 5.44
+          },
+          {
+            "text": "下",
+            "type": "word",
+            "start": 5.44,
+            "end": 5.6
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 5.6,
+            "end": 5.8
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 5.8,
+            "end": 6
+          },
+          {
+            "text": "颗，",
+            "type": "word",
+            "start": 6,
+            "end": 6.24
+          },
+          {
+            "text": "是",
+            "type": "word",
+            "start": 6.72,
+            "end": 6.88
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 6.88,
+            "end": 7.04
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 7.04,
+            "end": 7.2
+          },
+          {
+            "text": "最",
+            "type": "word",
+            "start": 7.2,
+            "end": 7.4
+          },
+          {
+            "text": "后",
+            "type": "word",
+            "start": 7.4,
+            "end": 7.6
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 7.6,
+            "end": 7.84
+          },
+          {
+            "text": "故",
+            "type": "word",
+            "start": 7.84,
+            "end": 7.96
+          },
+          {
+            "text": "乡。",
+            "type": "word",
+            "start": 7.96,
+            "end": 8.16
+          },
+          {
+            "text": "[softly,",
+            "type": "word",
+            "start": 8.32,
+            "end": 8.72
+          },
+          {
+            "text": "with",
+            "type": "word",
+            "start": 8.88,
+            "end": 9.04
+          },
+          {
+            "text": "cautious",
+            "type": "word",
+            "start": 9.063,
+            "end": 9.131
+          },
+          {
+            "text": "wonder]",
+            "type": "word",
+            "start": 9.154,
+            "end": 9.24
+          },
+          {
+            "text": "直",
+            "type": "word",
+            "start": 9.28,
+            "end": 9.48
+          },
+          {
+            "text": "到",
+            "type": "word",
+            "start": 9.48,
+            "end": 9.68
+          },
+          {
+            "text": "遥",
+            "type": "word",
+            "start": 9.68,
+            "end": 9.8
+          },
+          {
+            "text": "远",
+            "type": "word",
+            "start": 9.8,
+            "end": 9.92
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 9.92,
+            "end": 10.16
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 10.16,
+            "end": 10.4
+          },
+          {
+            "text": "海",
+            "type": "word",
+            "start": 10.4,
+            "end": 10.64
+          },
+          {
+            "text": "深",
+            "type": "word",
+            "start": 10.64,
+            "end": 10.84
+          },
+          {
+            "text": "处，",
+            "type": "word",
+            "start": 10.84,
+            "end": 11.2
+          },
+          {
+            "text": "传",
+            "type": "word",
+            "start": 11.6,
+            "end": 11.76
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 11.76,
+            "end": 11.92
+          },
+          {
+            "text": "了",
+            "type": "word",
+            "start": 11.92,
+            "end": 12.08
+          },
+          {
+            "text": "另",
+            "type": "word",
+            "start": 12.08,
+            "end": 12.24
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 12.24,
+            "end": 12.4
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 12.4,
+            "end": 12.56
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 12.56,
+            "end": 12.68
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 12.68,
+            "end": 12.8
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 12.8,
+            "end": 12.96
+          },
+          {
+            "text": "声",
+            "type": "word",
+            "start": 12.96,
+            "end": 13.12
+          },
+          {
+            "text": "音：",
+            "type": "word",
+            "start": 13.12,
+            "end": 13.36
+          },
+          {
+            "text": "[warmly,",
+            "type": "word",
+            "start": 13.52,
+            "end": 13.648
+          },
+          {
+            "text": "intimate,",
+            "type": "word",
+            "start": 13.664,
+            "end": 14
+          },
+          {
+            "text": "sincere]",
+            "type": "word",
+            "start": 14.08,
+            "end": 14.144
+          },
+          {
+            "text": "到",
+            "type": "word",
+            "start": 14.16,
+            "end": 14.32
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 14.32,
+            "end": 14.48
+          },
+          {
+            "text": "里",
+            "type": "word",
+            "start": 14.48,
+            "end": 14.64
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 14.64,
+            "end": 14.8
+          },
+          {
+            "text": "吧，",
+            "type": "word",
+            "start": 14.8,
+            "end": 15.04
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 15.52,
+            "end": 15.76
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 15.76,
+            "end": 15.92
+          },
+          {
+            "text": "帮",
+            "type": "word",
+            "start": 15.92,
+            "end": 16.08
+          },
+          {
+            "text": "助",
+            "type": "word",
+            "start": 16.08,
+            "end": 16.24
+          },
+          {
+            "text": "你",
+            "type": "word",
+            "start": 16.24,
+            "end": 16.48
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 16.48,
+            "end": 16.72
+          },
+          {
+            "text": "获",
+            "type": "word",
+            "start": 16.72,
+            "end": 16.84
+          },
+          {
+            "text": "得",
+            "type": "word",
+            "start": 16.84,
+            "end": 16.96
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 16.96,
+            "end": 17.1
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 17.1,
+            "end": 17.24
+          },
+          {
+            "text": "世",
+            "type": "word",
+            "start": 17.24,
+            "end": 17.38
+          },
+          {
+            "text": "界。",
+            "type": "word",
+            "start": 17.38,
+            "end": 17.84
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "first": 23,
+    "last": 29,
+    "takes": [
+      {
+        "file": "23-29-take1.mp3",
+        "duration": 15.12,
+        "words": [
+          {
+            "text": "[warmly,",
+            "type": "word",
+            "start": 0,
+            "end": 0.117
+          },
+          {
+            "text": "quiet",
+            "type": "word",
+            "start": 0.129,
+            "end": 0.142
+          },
+          {
+            "text": "hope,",
+            "type": "word",
+            "start": 0.154,
+            "end": 0.178
+          },
+          {
+            "text": "reflective]",
+            "type": "word",
+            "start": 0.191,
+            "end": 0.228
+          },
+          {
+            "text": "那",
+            "type": "word",
+            "start": 0.24,
+            "end": 0.44
+          },
+          {
+            "text": "里，",
+            "type": "word",
+            "start": 0.44,
+            "end": 1.2
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 1.2,
+            "end": 1.36
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 1.36,
+            "end": 1.56
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 1.56,
+            "end": 1.76
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 1.76,
+            "end": 2.08
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 2.08,
+            "end": 2.2
+          },
+          {
+            "text": "阳。",
+            "type": "word",
+            "start": 2.2,
+            "end": 2.84
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 3.36,
+            "end": 3.52
+          },
+          {
+            "text": "那",
+            "type": "word",
+            "start": 3.52,
+            "end": 3.68
+          },
+          {
+            "text": "里，",
+            "type": "word",
+            "start": 3.68,
+            "end": 4.4
+          },
+          {
+            "text": "每",
+            "type": "word",
+            "start": 4.64,
+            "end": 4.8
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 4.8,
+            "end": 4.96
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 4.96,
+            "end": 5.12
+          },
+          {
+            "text": "夜",
+            "type": "word",
+            "start": 5.12,
+            "end": 5.32
+          },
+          {
+            "text": "晚，",
+            "type": "word",
+            "start": 5.32,
+            "end": 5.92
+          },
+          {
+            "text": "都",
+            "type": "word",
+            "start": 6.12,
+            "end": 6.22
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 6.22,
+            "end": 6.32
+          },
+          {
+            "text": "迎",
+            "type": "word",
+            "start": 6.32,
+            "end": 6.52
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 6.52,
+            "end": 6.72
+          },
+          {
+            "text": "黎",
+            "type": "word",
+            "start": 6.72,
+            "end": 6.84
+          },
+          {
+            "text": "明。",
+            "type": "word",
+            "start": 6.84,
+            "end": 7.04
+          },
+          {
+            "text": "[serious,",
+            "type": "word",
+            "start": 7.12,
+            "end": 7.24
+          },
+          {
+            "text": "restrained",
+            "type": "word",
+            "start": 7.28,
+            "end": 7.84
+          },
+          {
+            "text": "sadness]",
+            "type": "word",
+            "start": 7.92,
+            "end": 8.053
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 8.08,
+            "end": 8.24
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 8.24,
+            "end": 8.4
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 8.4,
+            "end": 8.587
+          },
+          {
+            "text": "知",
+            "type": "word",
+            "start": 8.587,
+            "end": 8.773
+          },
+          {
+            "text": "道，",
+            "type": "word",
+            "start": 8.773,
+            "end": 9.36
+          },
+          {
+            "text": "征",
+            "type": "word",
+            "start": 9.36,
+            "end": 9.52
+          },
+          {
+            "text": "途",
+            "type": "word",
+            "start": 9.52,
+            "end": 9.68
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 9.68,
+            "end": 9.92
+          },
+          {
+            "text": "多",
+            "type": "word",
+            "start": 9.92,
+            "end": 10.16
+          },
+          {
+            "text": "远，",
+            "type": "word",
+            "start": 10.16,
+            "end": 10.4
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 11.04,
+            "end": 11.18
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 11.18,
+            "end": 11.32
+          },
+          {
+            "text": "知",
+            "type": "word",
+            "start": 11.32,
+            "end": 11.46
+          },
+          {
+            "text": "道，",
+            "type": "word",
+            "start": 11.46,
+            "end": 12
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 12,
+            "end": 12.16
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 12.16,
+            "end": 12.32
+          },
+          {
+            "text": "之",
+            "type": "word",
+            "start": 12.32,
+            "end": 12.48
+          },
+          {
+            "text": "中，",
+            "type": "word",
+            "start": 12.48,
+            "end": 13.04
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 13.4,
+            "end": 13.52
+          },
+          {
+            "text": "多",
+            "type": "word",
+            "start": 13.52,
+            "end": 13.64
+          },
+          {
+            "text": "少",
+            "type": "word",
+            "start": 13.64,
+            "end": 13.76
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 13.76,
+            "end": 14.08
+          },
+          {
+            "text": "能",
+            "type": "word",
+            "start": 14.08,
+            "end": 14.32
+          },
+          {
+            "text": "活",
+            "type": "word",
+            "start": 14.32,
+            "end": 14.48
+          },
+          {
+            "text": "着",
+            "type": "word",
+            "start": 14.48,
+            "end": 14.64
+          },
+          {
+            "text": "抵",
+            "type": "word",
+            "start": 14.64,
+            "end": 14.8
+          },
+          {
+            "text": "达。",
+            "type": "word",
+            "start": 14.8,
+            "end": 15.2
+          }
+        ]
+      },
+      {
+        "file": "23-29-take2.mp3",
+        "duration": 14.96,
+        "words": [
+          {
+            "text": "[warmly,",
+            "type": "word",
+            "start": 0,
+            "end": 0.117
+          },
+          {
+            "text": "quiet",
+            "type": "word",
+            "start": 0.129,
+            "end": 0.142
+          },
+          {
+            "text": "hope,",
+            "type": "word",
+            "start": 0.154,
+            "end": 0.178
+          },
+          {
+            "text": "reflective]",
+            "type": "word",
+            "start": 0.191,
+            "end": 0.228
+          },
+          {
+            "text": "那",
+            "type": "word",
+            "start": 0.24,
+            "end": 0.44
+          },
+          {
+            "text": "里，",
+            "type": "word",
+            "start": 0.44,
+            "end": 1.12
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 1.12,
+            "end": 1.28
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 1.28,
+            "end": 1.48
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 1.48,
+            "end": 1.68
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 1.68,
+            "end": 2
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 2,
+            "end": 2.12
+          },
+          {
+            "text": "阳。",
+            "type": "word",
+            "start": 2.12,
+            "end": 2.4
+          },
+          {
+            "text": "在",
+            "type": "word",
+            "start": 3.36,
+            "end": 3.52
+          },
+          {
+            "text": "那",
+            "type": "word",
+            "start": 3.52,
+            "end": 3.68
+          },
+          {
+            "text": "里，",
+            "type": "word",
+            "start": 3.68,
+            "end": 4.4
+          },
+          {
+            "text": "每",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.64
+          },
+          {
+            "text": "一",
+            "type": "word",
+            "start": 4.64,
+            "end": 4.8
+          },
+          {
+            "text": "个",
+            "type": "word",
+            "start": 4.8,
+            "end": 4.96
+          },
+          {
+            "text": "夜",
+            "type": "word",
+            "start": 4.96,
+            "end": 5.12
+          },
+          {
+            "text": "晚，",
+            "type": "word",
+            "start": 5.12,
+            "end": 5.68
+          },
+          {
+            "text": "都",
+            "type": "word",
+            "start": 5.92,
+            "end": 6.04
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 6.04,
+            "end": 6.16
+          },
+          {
+            "text": "迎",
+            "type": "word",
+            "start": 6.16,
+            "end": 6.36
+          },
+          {
+            "text": "来",
+            "type": "word",
+            "start": 6.36,
+            "end": 6.56
+          },
+          {
+            "text": "黎",
+            "type": "word",
+            "start": 6.56,
+            "end": 6.68
+          },
+          {
+            "text": "明。",
+            "type": "word",
+            "start": 6.68,
+            "end": 6.88
+          },
+          {
+            "text": "[serious,",
+            "type": "word",
+            "start": 6.96,
+            "end": 7.64
+          },
+          {
+            "text": "restrained",
+            "type": "word",
+            "start": 7.68,
+            "end": 7.76
+          },
+          {
+            "text": "sadness]",
+            "type": "word",
+            "start": 7.813,
+            "end": 8.027
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 8.133,
+            "end": 8.187
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 8.187,
+            "end": 8.24
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 8.24,
+            "end": 8.427
+          },
+          {
+            "text": "知",
+            "type": "word",
+            "start": 8.427,
+            "end": 8.613
+          },
+          {
+            "text": "道，",
+            "type": "word",
+            "start": 8.613,
+            "end": 9.2
+          },
+          {
+            "text": "征",
+            "type": "word",
+            "start": 9.2,
+            "end": 9.36
+          },
+          {
+            "text": "途",
+            "type": "word",
+            "start": 9.36,
+            "end": 9.6
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 9.6,
+            "end": 9.8
+          },
+          {
+            "text": "多",
+            "type": "word",
+            "start": 9.8,
+            "end": 10
+          },
+          {
+            "text": "远，",
+            "type": "word",
+            "start": 10,
+            "end": 10.32
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 10.88,
+            "end": 11.02
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 11.02,
+            "end": 11.16
+          },
+          {
+            "text": "知",
+            "type": "word",
+            "start": 11.16,
+            "end": 11.3
+          },
+          {
+            "text": "道，",
+            "type": "word",
+            "start": 11.3,
+            "end": 11.92
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 11.92,
+            "end": 12.08
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 12.08,
+            "end": 12.24
+          },
+          {
+            "text": "之",
+            "type": "word",
+            "start": 12.24,
+            "end": 12.44
+          },
+          {
+            "text": "中，",
+            "type": "word",
+            "start": 12.44,
+            "end": 13.04
+          },
+          {
+            "text": "有",
+            "type": "word",
+            "start": 13.4,
+            "end": 13.52
+          },
+          {
+            "text": "多",
+            "type": "word",
+            "start": 13.52,
+            "end": 13.64
+          },
+          {
+            "text": "少",
+            "type": "word",
+            "start": 13.64,
+            "end": 13.76
+          },
+          {
+            "text": "人",
+            "type": "word",
+            "start": 13.76,
+            "end": 13.92
+          },
+          {
+            "text": "能",
+            "type": "word",
+            "start": 13.92,
+            "end": 14.16
+          },
+          {
+            "text": "活",
+            "type": "word",
+            "start": 14.16,
+            "end": 14.32
+          },
+          {
+            "text": "着",
+            "type": "word",
+            "start": 14.32,
+            "end": 14.48
+          },
+          {
+            "text": "抵",
+            "type": "word",
+            "start": 14.48,
+            "end": 14.6
+          },
+          {
+            "text": "达。",
+            "type": "word",
+            "start": 14.6,
+            "end": 15.04
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "first": 30,
+    "last": 37,
+    "takes": [
+      {
+        "file": "30-37-take1.mp3",
+        "duration": 20.4,
+        "words": [
+          {
+            "text": "[firm,",
+            "type": "word",
+            "start": 0,
+            "end": 0.04
+          },
+          {
+            "text": "resolute,",
+            "type": "word",
+            "start": 0.05,
+            "end": 0.08
+          },
+          {
+            "text": "quietly",
+            "type": "word",
+            "start": 0.09,
+            "end": 0.11
+          },
+          {
+            "text": "powerful]",
+            "type": "word",
+            "start": 0.12,
+            "end": 0.15
+          },
+          {
+            "text": "但",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.293
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 0.293,
+            "end": 0.427
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 0.427,
+            "end": 0.56
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 0.56,
+            "end": 0.773
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 0.773,
+            "end": 0.987
+          },
+          {
+            "text": "再",
+            "type": "word",
+            "start": 0.987,
+            "end": 1.2
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 1.2,
+            "end": 1.44
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 1.44,
+            "end": 1.6
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 1.6,
+            "end": 1.84
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 1.84,
+            "end": 2.12
+          },
+          {
+            "text": "阳，",
+            "type": "word",
+            "start": 2.12,
+            "end": 2.56
+          },
+          {
+            "text": "乞",
+            "type": "word",
+            "start": 2.56,
+            "end": 2.8
+          },
+          {
+            "text": "求",
+            "type": "word",
+            "start": 2.8,
+            "end": 3.12
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 3.12,
+            "end": 3.24
+          },
+          {
+            "text": "存。",
+            "type": "word",
+            "start": 3.24,
+            "end": 3.44
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 4.64,
+            "end": 4.8
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 4.8,
+            "end": 5.04
+          },
+          {
+            "text": "故",
+            "type": "word",
+            "start": 5.04,
+            "end": 5.32
+          },
+          {
+            "text": "乡",
+            "type": "word",
+            "start": 5.32,
+            "end": 5.6
+          },
+          {
+            "text": "终",
+            "type": "word",
+            "start": 5.6,
+            "end": 5.84
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 5.84,
+            "end": 6
+          },
+          {
+            "text": "化",
+            "type": "word",
+            "start": 6,
+            "end": 6.24
+          },
+          {
+            "text": "为",
+            "type": "word",
+            "start": 6.24,
+            "end": 6.48
+          },
+          {
+            "text": "灰",
+            "type": "word",
+            "start": 6.48,
+            "end": 6.64
+          },
+          {
+            "text": "烬，",
+            "type": "word",
+            "start": 6.64,
+            "end": 7.28
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 7.36,
+            "end": 7.6
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 7.6,
+            "end": 7.84
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 7.84,
+            "end": 8.08
+          },
+          {
+            "text": "身",
+            "type": "word",
+            "start": 8.08,
+            "end": 8.32
+          },
+          {
+            "text": "终",
+            "type": "word",
+            "start": 8.32,
+            "end": 8.56
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 8.56,
+            "end": 8.72
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 8.72,
+            "end": 8.96
+          },
+          {
+            "text": "于",
+            "type": "word",
+            "start": 8.96,
+            "end": 9.2
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 9.2,
+            "end": 9.44
+          },
+          {
+            "text": "尘，",
+            "type": "word",
+            "start": 9.44,
+            "end": 10.08
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 10.2,
+            "end": 10.32
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 10.32,
+            "end": 10.56
+          },
+          {
+            "text": "岁",
+            "type": "word",
+            "start": 10.56,
+            "end": 10.76
+          },
+          {
+            "text": "月",
+            "type": "word",
+            "start": 10.76,
+            "end": 10.96
+          },
+          {
+            "text": "抹",
+            "type": "word",
+            "start": 10.96,
+            "end": 11.12
+          },
+          {
+            "text": "去",
+            "type": "word",
+            "start": 11.12,
+            "end": 11.28
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 11.28,
+            "end": 11.44
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 11.44,
+            "end": 11.6
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 11.6,
+            "end": 11.76
+          },
+          {
+            "text": "名",
+            "type": "word",
+            "start": 11.76,
+            "end": 11.88
+          },
+          {
+            "text": "字，",
+            "type": "word",
+            "start": 11.88,
+            "end": 12.16
+          },
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 12.56,
+            "end": 12.596
+          },
+          {
+            "text": "heartfelt]",
+            "type": "word",
+            "start": 12.604,
+            "end": 12.631
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 12.64,
+            "end": 12.8
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 12.8,
+            "end": 12.96
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 12.96,
+            "end": 13.16
+          },
+          {
+            "text": "想",
+            "type": "word",
+            "start": 13.16,
+            "end": 13.36
+          },
+          {
+            "text": "成",
+            "type": "word",
+            "start": 13.36,
+            "end": 13.56
+          },
+          {
+            "text": "为",
+            "type": "word",
+            "start": 13.56,
+            "end": 13.76
+          },
+          {
+            "text": "英",
+            "type": "word",
+            "start": 13.76,
+            "end": 13.92
+          },
+          {
+            "text": "雄，",
+            "type": "word",
+            "start": 13.92,
+            "end": 14.48
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 14.56,
+            "end": 14.76
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 14.76,
+            "end": 14.96
+          },
+          {
+            "text": "需",
+            "type": "word",
+            "start": 14.96,
+            "end": 15.12
+          },
+          {
+            "text": "要",
+            "type": "word",
+            "start": 15.12,
+            "end": 15.28
+          },
+          {
+            "text": "被",
+            "type": "word",
+            "start": 15.28,
+            "end": 15.52
+          },
+          {
+            "text": "追",
+            "type": "word",
+            "start": 15.52,
+            "end": 15.68
+          },
+          {
+            "text": "悼。",
+            "type": "word",
+            "start": 15.68,
+            "end": 16.48
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 16.56,
+            "end": 16.72
+          },
+          {
+            "text": "愿",
+            "type": "word",
+            "start": 16.72,
+            "end": 16.88
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 16.88,
+            "end": 17.08
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 17.08,
+            "end": 17.28
+          },
+          {
+            "text": "舰",
+            "type": "word",
+            "start": 17.28,
+            "end": 17.44
+          },
+          {
+            "text": "队，",
+            "type": "word",
+            "start": 17.44,
+            "end": 17.92
+          },
+          {
+            "text": "把",
+            "type": "word",
+            "start": 18.08,
+            "end": 18.24
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 18.24,
+            "end": 18.36
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 18.36,
+            "end": 18.48
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 18.48,
+            "end": 18.72
+          },
+          {
+            "text": "希",
+            "type": "word",
+            "start": 18.72,
+            "end": 19
+          },
+          {
+            "text": "望，",
+            "type": "word",
+            "start": 19,
+            "end": 19.44
+          },
+          {
+            "text": "带",
+            "type": "word",
+            "start": 19.44,
+            "end": 19.68
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 19.68,
+            "end": 20
+          },
+          {
+            "text": "群",
+            "type": "word",
+            "start": 20,
+            "end": 20.16
+          },
+          {
+            "text": "星。",
+            "type": "word",
+            "start": 20.16,
+            "end": 20.48
+          }
+        ]
+      },
+      {
+        "file": "30-37-take2.mp3",
+        "duration": 20.48,
+        "words": [
+          {
+            "text": "[firm,",
+            "type": "word",
+            "start": 0,
+            "end": 0.04
+          },
+          {
+            "text": "resolute,",
+            "type": "word",
+            "start": 0.05,
+            "end": 0.08
+          },
+          {
+            "text": "quietly",
+            "type": "word",
+            "start": 0.09,
+            "end": 0.11
+          },
+          {
+            "text": "powerful]",
+            "type": "word",
+            "start": 0.12,
+            "end": 0.15
+          },
+          {
+            "text": "但",
+            "type": "word",
+            "start": 0.16,
+            "end": 0.293
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 0.293,
+            "end": 0.427
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 0.427,
+            "end": 0.56
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 0.56,
+            "end": 0.773
+          },
+          {
+            "text": "会",
+            "type": "word",
+            "start": 0.773,
+            "end": 0.987
+          },
+          {
+            "text": "再",
+            "type": "word",
+            "start": 0.987,
+            "end": 1.2
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 1.2,
+            "end": 1.44
+          },
+          {
+            "text": "三",
+            "type": "word",
+            "start": 1.44,
+            "end": 1.6
+          },
+          {
+            "text": "颗",
+            "type": "word",
+            "start": 1.6,
+            "end": 1.92
+          },
+          {
+            "text": "太",
+            "type": "word",
+            "start": 1.92,
+            "end": 2.16
+          },
+          {
+            "text": "阳，",
+            "type": "word",
+            "start": 2.16,
+            "end": 2.56
+          },
+          {
+            "text": "乞",
+            "type": "word",
+            "start": 2.56,
+            "end": 2.8
+          },
+          {
+            "text": "求",
+            "type": "word",
+            "start": 2.8,
+            "end": 3.12
+          },
+          {
+            "text": "生",
+            "type": "word",
+            "start": 3.12,
+            "end": 3.24
+          },
+          {
+            "text": "存。",
+            "type": "word",
+            "start": 3.24,
+            "end": 3.92
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 4.48,
+            "end": 4.64
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 4.64,
+            "end": 4.8
+          },
+          {
+            "text": "故",
+            "type": "word",
+            "start": 4.8,
+            "end": 5.08
+          },
+          {
+            "text": "乡",
+            "type": "word",
+            "start": 5.08,
+            "end": 5.36
+          },
+          {
+            "text": "终",
+            "type": "word",
+            "start": 5.36,
+            "end": 5.6
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 5.6,
+            "end": 5.76
+          },
+          {
+            "text": "化",
+            "type": "word",
+            "start": 5.76,
+            "end": 6
+          },
+          {
+            "text": "为",
+            "type": "word",
+            "start": 6,
+            "end": 6.24
+          },
+          {
+            "text": "灰",
+            "type": "word",
+            "start": 6.24,
+            "end": 6.4
+          },
+          {
+            "text": "烬，",
+            "type": "word",
+            "start": 6.4,
+            "end": 7.04
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 7.2,
+            "end": 7.36
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 7.36,
+            "end": 7.68
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 7.68,
+            "end": 7.92
+          },
+          {
+            "text": "身",
+            "type": "word",
+            "start": 7.92,
+            "end": 8.16
+          },
+          {
+            "text": "终",
+            "type": "word",
+            "start": 8.16,
+            "end": 8.4
+          },
+          {
+            "text": "将",
+            "type": "word",
+            "start": 8.4,
+            "end": 8.56
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 8.56,
+            "end": 8.8
+          },
+          {
+            "text": "于",
+            "type": "word",
+            "start": 8.8,
+            "end": 9.04
+          },
+          {
+            "text": "星",
+            "type": "word",
+            "start": 9.04,
+            "end": 9.28
+          },
+          {
+            "text": "尘，",
+            "type": "word",
+            "start": 9.28,
+            "end": 9.84
+          },
+          {
+            "text": "纵",
+            "type": "word",
+            "start": 9.96,
+            "end": 10.08
+          },
+          {
+            "text": "使",
+            "type": "word",
+            "start": 10.08,
+            "end": 10.32
+          },
+          {
+            "text": "岁",
+            "type": "word",
+            "start": 10.32,
+            "end": 10.52
+          },
+          {
+            "text": "月",
+            "type": "word",
+            "start": 10.52,
+            "end": 10.72
+          },
+          {
+            "text": "抹",
+            "type": "word",
+            "start": 10.72,
+            "end": 10.88
+          },
+          {
+            "text": "去",
+            "type": "word",
+            "start": 10.88,
+            "end": 11.04
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 11.04,
+            "end": 11.227
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 11.227,
+            "end": 11.413
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 11.413,
+            "end": 11.6
+          },
+          {
+            "text": "名",
+            "type": "word",
+            "start": 11.6,
+            "end": 11.72
+          },
+          {
+            "text": "字，",
+            "type": "word",
+            "start": 11.72,
+            "end": 11.92
+          },
+          {
+            "text": "[solemn,",
+            "type": "word",
+            "start": 11.96,
+            "end": 12.28
+          },
+          {
+            "text": "heartfelt]",
+            "type": "word",
+            "start": 12.38,
+            "end": 12.667
+          },
+          {
+            "text": "我",
+            "type": "word",
+            "start": 12.773,
+            "end": 12.827
+          },
+          {
+            "text": "们",
+            "type": "word",
+            "start": 12.827,
+            "end": 12.88
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 12.88,
+            "end": 13.08
+          },
+          {
+            "text": "想",
+            "type": "word",
+            "start": 13.08,
+            "end": 13.28
+          },
+          {
+            "text": "成",
+            "type": "word",
+            "start": 13.28,
+            "end": 13.48
+          },
+          {
+            "text": "为",
+            "type": "word",
+            "start": 13.48,
+            "end": 13.68
+          },
+          {
+            "text": "英",
+            "type": "word",
+            "start": 13.68,
+            "end": 13.84
+          },
+          {
+            "text": "雄，",
+            "type": "word",
+            "start": 13.84,
+            "end": 14.4
+          },
+          {
+            "text": "也",
+            "type": "word",
+            "start": 14.6,
+            "end": 14.7
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 14.7,
+            "end": 14.8
+          },
+          {
+            "text": "需",
+            "type": "word",
+            "start": 14.8,
+            "end": 14.96
+          },
+          {
+            "text": "要",
+            "type": "word",
+            "start": 14.96,
+            "end": 15.12
+          },
+          {
+            "text": "被",
+            "type": "word",
+            "start": 15.12,
+            "end": 15.36
+          },
+          {
+            "text": "追",
+            "type": "word",
+            "start": 15.36,
+            "end": 15.52
+          },
+          {
+            "text": "悼。",
+            "type": "word",
+            "start": 15.52,
+            "end": 16.24
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 16.56,
+            "end": 16.72
+          },
+          {
+            "text": "愿",
+            "type": "word",
+            "start": 16.72,
+            "end": 16.88
+          },
+          {
+            "text": "这",
+            "type": "word",
+            "start": 16.88,
+            "end": 17.08
+          },
+          {
+            "text": "只",
+            "type": "word",
+            "start": 17.08,
+            "end": 17.28
+          },
+          {
+            "text": "舰",
+            "type": "word",
+            "start": 17.28,
+            "end": 17.44
+          },
+          {
+            "text": "队，",
+            "type": "word",
+            "start": 17.44,
+            "end": 17.92
+          },
+          {
+            "text": "把",
+            "type": "word",
+            "start": 18.04,
+            "end": 18.16
+          },
+          {
+            "text": "文",
+            "type": "word",
+            "start": 18.16,
+            "end": 18.32
+          },
+          {
+            "text": "明",
+            "type": "word",
+            "start": 18.32,
+            "end": 18.48
+          },
+          {
+            "text": "的",
+            "type": "word",
+            "start": 18.48,
+            "end": 18.72
+          },
+          {
+            "text": "希",
+            "type": "word",
+            "start": 18.72,
+            "end": 19
+          },
+          {
+            "text": "望，",
+            "type": "word",
+            "start": 19,
+            "end": 19.44
+          },
+          {
+            "text": "带",
+            "type": "word",
+            "start": 19.44,
+            "end": 19.76
+          },
+          {
+            "text": "向",
+            "type": "word",
+            "start": 19.76,
+            "end": 20
+          },
+          {
+            "text": "群",
+            "type": "word",
+            "start": 20,
+            "end": 20.16
+          },
+          {
+            "text": "星。",
+            "type": "word",
+            "start": 20.16,
+            "end": 20.56
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "first": 38,
+    "last": 39,
+    "takes": [
+      {
+        "file": "38-39-take1.mp3",
+        "duration": 6.48,
+        "words": [
+          {
+            "text": "[slowly,",
+            "type": "word",
+            "start": 0,
+            "end": 0.113
+          },
+          {
+            "text": "solemn,",
+            "type": "word",
+            "start": 0.124,
+            "end": 0.156
+          },
+          {
+            "text": "tender",
+            "type": "word",
+            "start": 0.167,
+            "end": 0.189
+          },
+          {
+            "text": "farewell,",
+            "type": "word",
+            "start": 0.2,
+            "end": 0.233
+          },
+          {
+            "text": "unwavering",
+            "type": "word",
+            "start": 0.244,
+            "end": 0.276
+          },
+          {
+            "text": "resolve]",
+            "type": "word",
+            "start": 0.287,
+            "end": 0.309
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 0.32,
+            "end": 0.64
+          },
+          {
+            "text": "去，",
+            "type": "word",
+            "start": 0.64,
+            "end": 1.52
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 1.52,
+            "end": 1.76
+          },
+          {
+            "text": "问",
+            "type": "word",
+            "start": 1.76,
+            "end": 2.08
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 2.08,
+            "end": 2.32
+          },
+          {
+            "text": "期。",
+            "type": "word",
+            "start": 2.32,
+            "end": 2.56
+          },
+          {
+            "text": "[long",
+            "type": "word",
+            "start": 2.72,
+            "end": 2.88
+          },
+          {
+            "text": "pause]",
+            "type": "word",
+            "start": 3.36,
+            "end": 3.92
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 4.08,
+            "end": 4.4
+          },
+          {
+            "text": "去，",
+            "type": "word",
+            "start": 4.4,
+            "end": 5.36
+          },
+          {
+            "text": "再",
+            "type": "word",
+            "start": 5.36,
+            "end": 5.6
+          },
+          {
+            "text": "无",
+            "type": "word",
+            "start": 5.6,
+            "end": 5.92
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 5.92,
+            "end": 6.16
+          },
+          {
+            "text": "途。",
+            "type": "word",
+            "start": 6.16,
+            "end": 6.56
+          }
+        ]
+      },
+      {
+        "file": "38-39-take2.mp3",
+        "duration": 7.6,
+        "words": [
+          {
+            "text": "[slowly,",
+            "type": "word",
+            "start": 0,
+            "end": 0.096
+          },
+          {
+            "text": "solemn,",
+            "type": "word",
+            "start": 0.101,
+            "end": 0.117
+          },
+          {
+            "text": "tender",
+            "type": "word",
+            "start": 0.123,
+            "end": 0.133
+          },
+          {
+            "text": "farewell,",
+            "type": "word",
+            "start": 0.139,
+            "end": 0.155
+          },
+          {
+            "text": "unwavering",
+            "type": "word",
+            "start": 0.16,
+            "end": 1.36
+          },
+          {
+            "text": "resolve]",
+            "type": "word",
+            "start": 1.42,
+            "end": 1.54
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 1.6,
+            "end": 2
+          },
+          {
+            "text": "去，",
+            "type": "word",
+            "start": 2,
+            "end": 2.72
+          },
+          {
+            "text": "不",
+            "type": "word",
+            "start": 2.72,
+            "end": 2.96
+          },
+          {
+            "text": "问",
+            "type": "word",
+            "start": 2.96,
+            "end": 3.28
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 3.28,
+            "end": 3.52
+          },
+          {
+            "text": "期。",
+            "type": "word",
+            "start": 3.52,
+            "end": 4.44
+          },
+          {
+            "text": "[long",
+            "type": "word",
+            "start": 5.2,
+            "end": 5.227
+          },
+          {
+            "text": "pause]",
+            "type": "word",
+            "start": 5.24,
+            "end": 5.267
+          },
+          {
+            "text": "此",
+            "type": "word",
+            "start": 5.28,
+            "end": 5.68
+          },
+          {
+            "text": "去，",
+            "type": "word",
+            "start": 5.68,
+            "end": 6.56
+          },
+          {
+            "text": "再",
+            "type": "word",
+            "start": 6.56,
+            "end": 6.8
+          },
+          {
+            "text": "无",
+            "type": "word",
+            "start": 6.8,
+            "end": 7.12
+          },
+          {
+            "text": "归",
+            "type": "word",
+            "start": 7.12,
+            "end": 7.28
+          },
+          {
+            "text": "途。",
+            "type": "word",
+            "start": 7.28,
+            "end": 7.68
+          }
+        ]
+      }
+    ]
+  }
+]

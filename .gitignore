@@ -24,3 +24,15 @@ __pycache__/
 /local/
 /models/proxies/
 *.npy
+.ruff_cache/
+*.exr
+*.avi
+*.wma
+*.opus
+*.aiff
+*.mkv
+*.m4v
+*.flv
+*.aif
+*.ac3
+*.eot
