@@ -1,0 +1,82 @@
+[
+  {
+    "id": "20",
+    "role": "行星轨道炮",
+    "name": "天枢",
+    "en": "PLANETARY ORBITAL CANNON",
+    "object": "Watch",
+    "frame": 0
+  },
+  {
+    "id": "06",
+    "role": "侦察舰",
+    "name": "影楔",
+    "en": "SCOUT",
+    "object": "Scout",
+    "frame": 129
+  },
+  {
+    "id": "14",
+    "role": "护卫舰",
+    "name": "赤鳐",
+    "en": "ESCORT",
+    "object": "Escort.007",
+    "frame": 257
+  },
+  {
+    "id": "10",
+    "role": "补给舰",
+    "name": "息壤",
+    "en": "SUPPLY SHIP",
+    "object": "Supply.001",
+    "frame": 343
+  },
+  {
+    "id": "27",
+    "role": "通讯舰",
+    "name": "白鹭",
+    "en": "COMMUNICATIONS SHIP",
+    "object": "Relay.27",
+    "frame": 472
+  },
+  {
+    "id": "22",
+    "role": "攻击舰",
+    "name": "星戟",
+    "en": "ATTACK SHIP",
+    "object": "Attack.22",
+    "frame": 558
+  },
+  {
+    "id": "15",
+    "role": "攻击舰",
+    "name": "开阳",
+    "en": "ATTACK SHIP",
+    "object": "Attack.15",
+    "frame": 686
+  },
+  {
+    "id": "08",
+    "role": "攻击舰",
+    "name": "烬脊",
+    "en": "ATTACK SHIP",
+    "object": "Attack.08",
+    "frame": 815
+  },
+  {
+    "id": "24",
+    "role": "战列舰",
+    "name": "天璇",
+    "en": "BATTLESHIP",
+    "object": "Vigil.24",
+    "frame": 901
+  },
+  {
+    "id": "01",
+    "role": "母舰",
+    "name": "天权",
+    "en": "MOTHERSHIP",
+    "object": "Mothership",
+    "frame": 1030
+  }
+]
